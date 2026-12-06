@@ -1,0 +1,3 @@
+# Development instructions
+
+Read AI_context/current_state.md, AI_context/README.md and docs/architecture.md before work. Follow W0 research gates before implementation or ABI commitments. Record pinned sources, reproducible commands, results, limitations and decisions. Distinguish hypotheses from verified evidence. Preserve independent builds and optional TLS; reuse existing AROS ports rather than duplicate TLS engines. No MCP/Agents dependency or changes to external repositories without authorization. Do not claim conformance without tests. Keep OpenCode pilot independent. Update issue and state records after each completed step.
