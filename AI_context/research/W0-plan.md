@@ -11,3 +11,7 @@
 | W0-G | Consolidation | Evidence matrix, proposed ADR, risks, next gates and test plan |
 
 All groups pending. Earlier candidate research is preliminary. No ABI freeze, production code or conformance claim. Evaluate Autobahn, fuzzing and CI feasibility during W0; implement infrastructure after candidate decision.
+
+## Comparative experiment requirements
+
+Use identical SDK, flags where applicable, workload and resource limits; record differences. Pin Wslay 0e7d106 and libwebsockets 2d6624f as review leads, resolve full revisions and current curl baseline. Measure loaded text, stack, reserved and peak heap, per-connection cost and slow-peer latency; distinguish cross-build from runtime. Audit Wslay event queue limits in both directions, streaming semantics, big-endian and 64-bit lengths; consider frame-only API if event policy fails. Compare minimal libwebsockets without ancillary protocols and its Exec wait integration. Native framing is last resort. Demonstrate socket ownership, buffer transfer, cancellation and cooperative teardown early. Record forced task removal separately. Check entropy readiness for WS client masks/keys, not just resource presence. No public ABI or candidate selection without evidence.
