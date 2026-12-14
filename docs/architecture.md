@@ -1,12 +1,11 @@
 # Architecture
 
-Preferred deliverable: a native websocket.library, subject to measured feasibility. Portable C protocol core, separate HTTP upgrade, framing/message state machine, transport I/O and optional TLS backend. Client and server roles; text and binary messages. Use bsdsocket.library over AROSTCP; no stack modifications anticipated. Support external I/O adapters where justified.
+The selected engine is upstream libwebsockets, not a new protocol implementation. Preserve upstream API semantics and minimize portable-source patches; isolate AROS adaptation and retain upstream notices. Aim for comprehensive upstream feature coverage, recording dependencies, unsupported features and evidence rather than silently narrowing scope.
 
-Native integration must evaluate Exec task ownership, signals, bounded queues, partial I/O, deadlines, cancellation, backpressure, teardown and task death. Never invoke arbitrary consumer code under internal locks. Establish buffer ownership and response lifetime before API design. No mandatory daemon, MCP, agents or TLS dependency for plaintext server operation. Client masking and handshake randomness require adequate entropy even for WS. WSS requires verified TLS, certificate policy and entropy; fail closed, no downgrade.
+Deliver libwebsockets.a for conventional linking and a native Exec shared library (provisional libwebsockets.library), with coherent SDK headers, link stubs and examples. Native integration may require ABI glue; do not invent a replacement protocol API. No API/ABI freeze until explicit approval.
 
-Target hosted x86_64 first, then m68k and other AROS architectures (i386, ARM subject to toolchain/runtime availability). Measure code, stack, heap and latency; avoid paying for unused roles. TLS reuse from aros-mcp is research only: do not depend on MCP or duplicate its TLS port without evaluation. No stable ABI until independent tests and native evidence.
+Use bsdsocket.library over AROSTCP. Adapt event loop, partial I/O, deadlines, cancellation, backpressure and teardown to Exec. Audit mutable globals, per-task socket bases, callbacks, context ownership, concurrent consumers, initialization, open/close/expunge and abnormal task exit. Share code, not application state. No arbitrary callbacks under internal locks. No mandatory daemon or MCP/Agents dependency.
 
+Use existing TLS facilities initially; plaintext must remain usable without TLS. Verify entropy, identity, trust and credentials; fail closed. Shared mbedTLS consolidation is the next separate infrastructure initiative, not a prerequisite to starting this port. See [historical shared TLS research](https://github.com/JJDSNT/aros-mcp/blob/main/AI_context/research/shared-tls-infrastructure.md).
 
-## Shared TLS direction
-
-The central [shared TLS infrastructure research](https://github.com/JJDSNT/aros-mcp/blob/main/AI_context/research/shared-tls-infrastructure.md) evaluates existing AROS Ports, AmiSSL/OpenSSL and generalization of mcptls.library. Prefer a common maintained TLS backend and reusable native integration over private duplicate ports. TLS remains optional; no dependency on MCP, no backend or ABI commitment, and no new TLS repository. Existing project priorities remain unchanged.
+Qualify hosted x86_64 first, then other available AROS targets, including m68k. Record architecture-specific limitations without abandoning comprehensive source-port scope. Measure actual code sharing, memory, stack, throughput and lifecycle costs.
