@@ -13,3 +13,5 @@ No implementation, build or stable ABI exists yet. Portability and actual benefi
 - [Integration](docs/integration.md)
 
 Independent of MCP, Agents and Sapience; no mandatory consumer migration.
+
+**WebSockets Express:** W0–W3, with W3 as the explicit first functional delivery boundary. W4–W6 remain the full roadmap continuation. See [roadmap](docs/roadmap.md).
