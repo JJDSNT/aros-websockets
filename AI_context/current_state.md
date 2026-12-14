@@ -1,5 +1,3 @@
-# Current state — 2026-12-06
+# Current state — 2026-12-14
 
-Research/incubation only. W0 ready; W1–W7 not started. No source imported, builds, tests or stable ABI. Preferred deliverable is optional native websocket.library, client/server WS/WSS. Wslay is a candidate, not selected. Shared TLS research is centralized in [aros-mcp](https://github.com/JJDSNT/aros-mcp/blob/main/AI_context/research/shared-tls-infrastructure.md). No new TLS port or AROSTCP changes planned. OpenCode pilot is independent.
-
-Next: ISSUE-0001, W0-A inventory; proceed with evidence before selecting implementation.
+Direction approved: comprehensive libwebsockets port for AROS, static link library and native Exec shared library, original API, upstream contribution objective. Supersedes Wslay-first incubation. W0 ready; no source imported, implementation, builds, tests or stable ABI. Next when owner resumes: ISSUE-0001, existing port inventory and upstream pin, then direct port. Shared mbedTLS consolidation follows; no consumer migration or external repository changes in this session. Assess actual benefits after qualification.
