@@ -1,13 +1,15 @@
-# AROS WebSockets
+# AROS WebSockets — libwebsockets port
 
-Native, reusable WebSocket infrastructure for AROS. Research and incubation project targeting an optional websocket.library with WS/WSS client and server capabilities, independent of MCP and agent runtimes.
+Native AROS port of [libwebsockets](https://github.com/warmcat/libwebsockets), providing reusable HTTP, WebSocket, SSE, MQTT and secure networking capabilities for general AROS applications.
 
-No implementation or stable ABI exists yet. The initial normative baseline is [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455). C and MIT are the project defaults; imported code retains its own license and notices.
+Decision (2026-12-14): port upstream comprehensively, preserving its API and license notices, rather than develop a separate WebSocket or HTTP engine. Deliver both a static link library (libwebsockets.a) and a native Exec shared library (provisional name libwebsockets.library), with SDK headers and examples. Aim for upstream AROS inclusion.
+
+No implementation, build or stable ABI exists yet. Portability and actual benefits will be qualified during development. Consolidation of shared mbedTLS infrastructure follows this port; use existing TLS facilities initially.
 
 - [Architecture](docs/architecture.md)
 - [Roadmap](docs/roadmap.md)
-- [Research](docs/research.md)
+- [Research and decision](docs/research.md)
 - [Conformance](docs/conformance.md)
 - [Integration](docs/integration.md)
 
-Related projects: [aros-mcp](https://github.com/JJDSNT/aros-mcp), [aros-agents](https://github.com/JJDSNT/aros-agents). Neither is required. OpenCode4Aros delivery remains independent of this incubation.
+Independent of MCP, Agents and Sapience; no mandatory consumer migration.
