@@ -1,9 +1,7 @@
 # Optional integration
 
-websocket.library is intended for general AROS applications, not an MCP-specific transport. Consumers own application protocol, authentication policy and message semantics.
+The upstream libwebsockets API, delivered as static and native shared AROS libraries, is intended for general applications. Application protocols, authorization and message semantics remain consumer responsibilities.
 
-- [aros-mcp](https://github.com/JJDSNT/aros-mcp): optional custom WS/WSS adapter preserving generic ingress/egress, bounded provider lifecycle and era semantics. HTTP, stdio and Exec remain independent.
-- [aros-agents](https://github.com/JJDSNT/aros-agents): optional substrate for remote interfaces and interoperability, no mandatory runtime dependency.
-- [OpenCode4Aros](https://github.com/Ashahell/Opencode4Aros): immediate client-MCP pilot uses existing oc_ws. A future generic library is an alternative, not a prerequisite. Ticket, location, catalog and session semantics remain outside websocket.library.
+Potential consumers: [aros-mcp](https://github.com/JJDSNT/aros-mcp) (HTTP and WS/WSS), [aros-agents](https://github.com/JJDSNT/aros-agents) (HTTP/SSE and AG-UI), [aros-inference](https://github.com/JJDSNT/aros-inference) (remote clients and servers), Flow, Passarela, OpenCode4Aros and IoT integrations. MQTT client support does not replace Matter or an MQTT broker.
 
-No external repository changes without agreement. No AROSTCP changes anticipated. Integration examples follow proven contracts, not premature public ABI commitments.
+After qualification, evaluate actual migration benefits, including mcpattach footprint and duplicate crypto. No consumer rebuild, migration or external repository change is required for port acceptance. Existing transports remain until replacements are qualified. No mandatory Sapience dependency.
