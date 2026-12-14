@@ -1,5 +1,9 @@
-# Candidate research
+# Technology decision and research
 
-Compare [Wslay](https://github.com/tatsuhiro-t/wslay) (MIT, portable C framing, independent I/O, separate handshake), [libwebsockets](https://libwebsockets.org/) (broader client/server and TLS), [libcurl](https://curl.se/libcurl/c/libcurl-ws.html) (existing OpenCode client path, not a general server), and a minimal native implementation.
+Accepted direction, 2026-12-14: [libwebsockets](https://github.com/warmcat/libwebsockets) is the selected upstream engine. Its permissive MIT license, C implementation, modular design and broader HTTP/WS/MQTT capabilities make it preferable to building separate engines around a framing-only library.
 
-Wslay is the first research candidate, not an approved dependency. Audit existing AROS and Amiga-family ports, pin revisions and licenses, preserve notices, and compare equivalent hosted/m68k workloads: text size, peak heap, stack, latency, throughput, ownership and failure cleanup. Investigate OS entropy and reusable TLS independently. No source import or benchmark yet.
+Earlier Wslay-first research is superseded: [Wslay](https://github.com/tatsuhiro-t/wslay) remains a historical framing reference, and [libcurl](https://curl.se/libcurl/c/libcurl-ws.html) an interoperability/client reference. Neither is a competing implementation track. Do not reopen selection without a concrete blocker.
+
+Check AROS main, contrib and Ports for existing work before importing; pin release, dependencies and licenses. Validate actual upstream feature matrix and backend requirements, including QUIC, rather than assume every feature works. Record reproducible builds, runtime tests, static/shared costs and limitations. No source import, build or benchmark has yet been performed.
+
+The objective is general AROS infrastructure, not a Sapience-specific workaround. After qualification, assess benefits against actual needs and reconsider redundant private transport implementations separately.
