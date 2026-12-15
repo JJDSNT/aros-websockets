@@ -1,5 +1,19 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 5be0716..21c8228 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1258,7 +1258,8 @@ if (CMAKE_COMPILER_IS_GNUCC OR CMAKE_COMPILER_IS_GNUCXX OR COMPILER_IS_CLANG)
+ endif ()
+ 
+ if ((CMAKE_COMPILER_IS_GNUCC OR CMAKE_COMPILER_IS_GNUCXX) AND NOT LWS_WITHOUT_TESTAPPS)
+-	if (UNIX AND LWS_HAVE_PTHREAD_H AND NOT (${CMAKE_SYSTEM_NAME} MATCHES "QNX"))
++	# AROS gcc has no -pthread driver option; programs link -lpthread
++	if (UNIX AND LWS_HAVE_PTHREAD_H AND NOT (${CMAKE_SYSTEM_NAME} MATCHES "QNX") AND NOT AROS)
+ 	# jeez clang understands -pthread but dies if he sees it at link time!
+ 	# http://stackoverflow.com/questions/2391194/what-is-gs-pthread-equiv-in-clang
+ 	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread" )
 diff --git a/include/libwebsockets.h b/include/libwebsockets.h
-index cd2134f..fa51bd0 100644
+index cd2134f..9bd7d2f 100644
 --- a/include/libwebsockets.h
 +++ b/include/libwebsockets.h
 @@ -48,7 +48,7 @@ extern "C" {
@@ -20,6 +34,21 @@ index cd2134f..fa51bd0 100644
  #include <sys/socket.h>
  #include <netinet/in.h>
  #endif
+@@ -439,6 +439,14 @@ typedef void X509_VERIFY_PARAM;
+ #define MBEDTLS_CONFIG_FILE <mbedtls/esp_config.h>
+ #endif
+ #endif
++#if defined(__AROS__) && !defined(MBEDTLS_CONFIG_FILE)
++/*
++ * The AROS SDK's mbedTLS archives are built with mbedtls_aros_config.h, not
++ * the default mbedtls_config.h it installs: use the same configuration, or
++ * the TLS structures seen here differ from the library's.
++ */
++#define MBEDTLS_CONFIG_FILE "mbedtls_aros_config.h"
++#endif
+ 
+ #if defined(LWS_WITH_TLS)
+ #include <mbedtls/ssl.h>
 diff --git a/lib/io/pipe/ops-pipe.c b/lib/io/pipe/ops-pipe.c
 index 2700c79..3eebac3 100644
 --- a/lib/io/pipe/ops-pipe.c

@@ -13,7 +13,11 @@ Direction approved: comprehensive libwebsockets port for AROS, static link libra
 
 **Pending, outside the acceptance: W0 qualification on m68k.** It is blocked until a qualified m68k pair and image exist in `~/aros-sdk`.
 
-## Next: W1 (not started; needs owner authorization)
+## W1 — in progress (authorized 2026-12-15)
+
+See [ISSUE-0002](issues/ISSUE-0002.md) for progress and open items. Resume there. The api-test run in a guest was interrupted by the session end and must be rerun: `.work/runs/api-1`.
+
+## W1 inputs recorded at W0 close
 
 Resume from `main` in the worktree `~/aros-websockets-w0-claude` (registered in `~/aros-sdk/WORKSPACES.md`), on a new branch. Inputs already recorded for W1:
 

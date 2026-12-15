@@ -12,7 +12,9 @@ Decision 2026-12-14: libwebsockets port is the priority; previous Wslay-first re
 | W5 | Security, interoperability, resource measurements and static/shared comparison; upstream contribution packaging |
 | W6 | Final acceptance and benefit assessment against actual consumer needs |
 
-Gate status: **W0 accepted by the owner on 2026-12-15 for hosted x86_64** ([ISSUE-0001](../AI_context/issues/ISSUE-0001.md), [evidence](../AI_context/research/W0-evidence.md)). m68k qualification of W0 remains pending: no qualified m68k pair exists. W1 not started; it begins only on owner authorization. W1–W6 are not complete.
+Gate status: **W0 accepted by the owner on 2026-12-15 for hosted x86_64** ([ISSUE-0001](../AI_context/issues/ISSUE-0001.md), [evidence](../AI_context/research/W0-evidence.md)). m68k qualification of W0 remains pending: no qualified m68k pair exists. W1 authorized and in progress ([ISSUE-0002](../AI_context/issues/ISSUE-0002.md)). W1–W6 are not complete.
+
+W2 TLS server note (owner, 2026-12-15): AROS-MBEDTLS-3 comes from the configuration of the AROS main-tree port (`workbench/libs/mbedtls/mbedtls_aros_config.h`, client-only by choice), not from mbedTLS. When W2 needs the TLS server, also evaluate the mbedTLS of AROS contrib, as reference or as alternative. AROS contrib is a separate repository with no local copy yet, so its port has not been inspected. The adaptation may stay within this project's scope, with no upstream change required.
 
 Gates may overlap. No prolonged candidate-selection phase. Do not claim untested capabilities or freeze API/ABI implicitly. After the port, assess whether it pays off through actual coverage, maintenance savings and resource costs. Shared mbedTLS improvement follows as a separate initiative; consumer adoption is progressive and separately authorized.
 
@@ -62,4 +64,5 @@ Every possible AROS defect found while porting, kept here so that none is lost. 
 
 | Id | Status | Defect | Effect | Port workaround |
 |---|---|---|---|---|
+| AROS-TOOL-2 | verified (lws build with test apps) | `x86_64-aros-gcc` rejects `-pthread` ("unrecognized command-line option") | Builds that add `-pthread` for pthread users (lws with test apps, many autotools/CMake projects) fail | lws CMake patch skips it on AROS; link `-lpthread` |
 | AROS-TOOL-1 | verified in the 2026-12-06 W0 research, not re-run | A plain `strip` removes the relocation sections that AROS ELF executables need | The stripped program faults at startup | use `strip --strip-debug` |

@@ -20,3 +20,6 @@ set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE ONLY)
 set(CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE)
 set(UNIX 1)
 set(AROS 1)
+# Settings the platform modules overwrite after the toolchain file: applied
+# right after project() (aros-project.cmake)
+set(CMAKE_PROJECT_INCLUDE ${CMAKE_CURRENT_LIST_DIR}/aros-project.cmake)

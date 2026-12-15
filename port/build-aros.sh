@@ -37,10 +37,27 @@ cflags="-include $compat/include/lws_aros_config.h -I$compat/include \
 -D__CONFIG_ROADSHOW__ -D_GNU_SOURCE=1 -D__BSD_VISIBLE=1 \
 -Wno-error=conversion -Wno-error=sign-conversion -Wno-error=missing-field-initializers"
 
+# AROS port layer, compiled with the same flags. Built first as its own
+# archive so that executables linked inside the lws build (upstream minimal
+# examples, LWS_WITH_MINIMAL_EXAMPLES=ON) find it; merged into
+# libwebsockets.a afterwards.
+bin="$AROS_PAIR/bin/x86_64-aros"
+mkdir -p "$build/aros-compat"
+objs=
+for c in "$compat"/src/*.c; do
+	o="$build/aros-compat/aros-compat-$(basename "$c" .c).o"
+	"$bin-gcc" $cflags -O2 -Wall -Werror -c "$c" -o "$o"
+	objs="$objs $o"
+done
+rm -f "$build/aros-compat/libaroscompat.a"
+"$bin-ar" rcs "$build/aros-compat/libaroscompat.a" $objs
+syslibs="-L$build/aros-compat -laroscompat -lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread"
+
 cmake -S "$src" -B "$build" -G Ninja \
 	-DCMAKE_TOOLCHAIN_FILE="$here/cmake/aros-$target.cmake" \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_C_FLAGS="$cflags" \
+	-DCMAKE_C_STANDARD_LIBRARIES="$syslibs" \
 	-DLWS_WITH_SHARED=OFF -DLWS_WITH_STATIC=ON \
 	-DLWS_WITHOUT_TESTAPPS=ON -DLWS_WITH_MINIMAL_EXAMPLES=OFF \
 	-DLWS_WITH_SSL=ON -DLWS_WITH_MBEDTLS=ON \
@@ -50,15 +67,34 @@ cmake -S "$src" -B "$build" -G Ninja \
 	${LWS_EXTRA_CMAKE:-}
 ninja -C "$build" -k 0
 
-# AROS compat layer: compiled with the same flags and added to the archive
-bin="$AROS_PAIR/bin/x86_64-aros"
-objs=
-for c in "$compat"/src/*.c; do
-	o="$build/aros-compat-$(basename "$c" .c).o"
-	"$bin-gcc" $cflags -O2 -Wall -Werror -c "$c" -o "$o"
-	objs="$objs $o"
-done
+# The port layer goes into the archive, so consumers link one library
 "$bin-ar" rs "$build/lib/libwebsockets.a" $objs
+
+# SDK staging tree: what a consumer needs to build against the static library
+# with the plain cross compiler, none of the flags above. Relocatable:
+# copy it anywhere, or into an AROS Developer tree.
+sdk=${LWS_SDK_DIR:-$work/sdk-$target}
+rm -rf "$sdk"
+cmake --install "$build" --prefix "$sdk" >/dev/null
+# AROS has no <poll.h>; libwebsockets.h includes it (lws-aros-poll.c in the archive)
+cp "$compat/include/poll.h" "$sdk/include/poll.h"
+# The configuration the SDK mbedTLS archives were built with (AROS-MBEDTLS-2);
+# libwebsockets.h selects it on AROS
+cp "$compat/include/mbedtls_aros_config.h" "$sdk/include/mbedtls_aros_config.h"
+for pc in "$sdk"/lib/pkgconfig/*.pc; do
+	sed -i -e 's|^prefix=.*|prefix=${pcfiledir}/../..|' \
+	    -e 's|^Libs.private:.*|Libs.private: -lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread|' "$pc"
+done
+mkdir -p "$sdk/share/doc/libwebsockets"
+cp "$src/LICENSE" "$sdk/share/doc/libwebsockets/LICENSE"
+cp "$repo/port/sdk/README-AROS.md" "$sdk/share/doc/libwebsockets/README-AROS.md"
+{
+	echo "libwebsockets $lws_tag $lws_rev"
+	echo "pair $(basename "$AROS_PAIR")"
+	sha256sum "$repo"/port/patches/*.patch | sed "s|$repo/||"
+	echo "options ${LWS_EXTRA_CMAKE:-default}"
+} > "$sdk/share/doc/libwebsockets/BUILD-INFO.txt"
+echo "sdk $sdk"
 
 # Link smoke test: upstream minimal examples against the archive
 ex="$src/minimal-examples-lowlevel"
