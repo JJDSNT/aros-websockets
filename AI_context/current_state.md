@@ -1,21 +1,31 @@
-# Current state — 2026-12-15
+# Current state — 2026-12-15 (end of day)
 
 Direction approved: comprehensive libwebsockets port for AROS, static link library and native Exec shared library, original API, upstream contribution objective. Express scope W0–W3; W3 is the owner review checkpoint.
 
-W0 complete, waiting for owner acceptance; W1 not started (worktree `~/aros-websockets-w0-claude`, merged to `main` step by step). Hosted x86_64, static library ([W0 evidence](research/W0-evidence.md)):
+## W0 — accepted 2026-12-15 (hosted x86_64)
 
-- libwebsockets v5.1.0 builds against the SDK mbedTLS 3.6.7; upstream examples link (`port/build-aros.sh`).
-- Runtime in hosted AROS: WS loopback echo (16 B–64 KiB), cross-thread `lws_cancel_service()` through an Exec signal wake.
-- Interoperability with an independent peer (Python websockets 17.4) over a private tap, both directions; **WSS client** with chain and name verification; wrong name and wrong CA refused (`port/tests/run-net.sh`).
-- Descriptors: no 64 cap in the port. Verified to 1000 simultaneous connections (~9.3 KiB each). lws' own ceiling of 2560 descriptor numbers (system-wide on AROS) is lifted with `fd_limit_per_thread`.
-- Feature variant with MQTT, proxy, SOCKS5, CBOR, JOSE and others builds. Upstream MQTT client example links.
-- Shared library audit for W3: 27 mutable globals (logging, allocator, TLS, scratch buffers).
-- Guests are always overlays of the pair image (`port/run-aros.sh`).
+[ISSUE-0001](issues/ISSUE-0001.md) is accepted for hosted x86_64; [summary](research/W0-evidence.md) and [evidence index](research/w0-evidence/README.md).
 
-Not yet: TLS server (blocked by AROS-MBEDTLS-3), Autobahn conformance, HTTP/SSE/MQTT runtime, socket I/O from several tasks, m68k (blocked: no qualified pair), the shared library.
+- libwebsockets v5.1.0 builds as a static library against the SDK mbedTLS 3.6.7 (`port/build-aros.sh`); the upstream examples link. A variant with MQTT and 11 other options also builds.
+- In hosted AROS: WS loopback, cross-thread `lws_cancel_service()` (Exec signal wake), WS both ways and WSS client (verified chain and name, wrong name and wrong CA refused) against an independent Python peer, up to 1000 simultaneous connections (~9.3 KiB each).
+- No 64-descriptor cap in the port. lws' own ceiling of 2560 descriptor numbers is lifted with `fd_limit_per_thread`.
+- Shared-library audit for W3: 27 mutable globals listed.
 
-Every AROS defect found (verified or suspected) is in the [roadmap](../docs/roadmap.md#known-aros-defects-to-fix-later). Fixes are AROS changes that need owner authorization.
+**Pending, outside the acceptance: W0 qualification on m68k.** It is blocked until a qualified m68k pair and image exist in `~/aros-sdk`.
 
-Next, after owner authorization: W1.
+## Next: W1 (not started; needs owner authorization)
 
-aros-mcp runner work is closed (`0fc8661` on aros-mcp `origin/main`). Open there: the m68k runner has not been run since the change (no qualified m68k pair), and `AROS_HOST_TAP=1` still copies the image as an explicit fallback. Both are documented in aros-mcp `docs/test-benches.md`. aros-mcp's local `main` diverges from `origin/main` and was left untouched.
+Resume from `main` in the worktree `~/aros-websockets-w0-claude` (registered in `~/aros-sdk/WORKSPACES.md`), on a new branch. Inputs already recorded for W1:
+
+- Decide whether the port sets `fd_limit_per_thread` by default on AROS or only documents it (W0 evidence, Descriptors).
+- Clear the 25 conversion warnings (own debt).
+- Plan the m68k pair (pending W0 qualification).
+- Package the static library, SDK headers and examples.
+
+Carried for later gates: TLS server blocked by AROS-MBEDTLS-3 (blocks the Express W2 HTTPS and WSS server); Autobahn conformance, HTTP/SSE/MQTT runtime (W2); socket I/O from several tasks and abnormal task exit; native shared library (W3).
+
+Every AROS defect found (verified, suspected or refuted) is in the [roadmap](../docs/roadmap.md#known-aros-defects-to-fix-later). Fixes are AROS changes that need owner authorization; none is being worked on.
+
+## Related repositories
+
+aros-mcp runner work is closed (`0fc8661` on aros-mcp `origin/main`, guests as overlays). Documented there and still open: the m68k runner has not been run since the change, and `AROS_HOST_TAP=1` still copies the image as an explicit fallback. aros-mcp's local `main` diverges from `origin/main` and was left untouched.

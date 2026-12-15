@@ -12,7 +12,9 @@ Decision 2026-12-14: libwebsockets port is the priority; previous Wslay-first re
 | W5 | Security, interoperability, resource measurements and static/shared comparison; upstream contribution packaging |
 | W6 | Final acceptance and benefit assessment against actual consumer needs |
 
-Gates may overlap; no gate complete. No prolonged candidate-selection phase. Do not claim untested capabilities or freeze API/ABI implicitly. After the port, assess whether it pays off through actual coverage, maintenance savings and resource costs. Shared mbedTLS improvement follows as a separate initiative; consumer adoption is progressive and separately authorized.
+Gate status: **W0 accepted by the owner on 2026-12-15 for hosted x86_64** ([ISSUE-0001](../AI_context/issues/ISSUE-0001.md), [evidence](../AI_context/research/W0-evidence.md)). m68k qualification of W0 remains pending: no qualified m68k pair exists. W1 not started; it begins only on owner authorization. W1–W6 are not complete.
+
+Gates may overlap. No prolonged candidate-selection phase. Do not claim untested capabilities or freeze API/ABI implicitly. After the port, assess whether it pays off through actual coverage, maintenance savings and resource costs. Shared mbedTLS improvement follows as a separate initiative; consumer adoption is progressive and separately authorized.
 
 ## WebSockets Express — W0–W3
 

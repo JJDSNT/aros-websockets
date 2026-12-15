@@ -1,6 +1,6 @@
 ---
 id: ISSUE-0001
-status: review
+status: accepted
 priority: high
 blockers: []
 ---
@@ -30,4 +30,8 @@ Owner resumed work and authorized proceeding. [Evidence](../research/W0-evidence
 
 ## Closure — 2026-12-15
 
-W0 acceptance criteria met on hosted x86_64. Status `review`: waiting for owner acceptance before W1 starts. Closure report: [W0 evidence](../research/W0-evidence.md).
+W0 acceptance criteria met on hosted x86_64. Closure report: [W0 evidence](../research/W0-evidence.md), evidence index [w0-evidence/README.md](../research/w0-evidence/README.md).
+
+## Acceptance — 2026-12-15
+
+The owner accepted the W0 closure, scoped to **hosted x86_64** (pair `2026-12-12-37ec9a91d0-image`, AROS `37ec9a91d0`, GCC 10.5.0). Explicitly pending, and not covered by this acceptance: **W0 qualification on m68k**, blocked until a qualified m68k pair and image exist in `~/aros-sdk`. W1 starts only when the owner authorizes it.
