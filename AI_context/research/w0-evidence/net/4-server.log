@@ -1,0 +1,2 @@
+listening port=9404
+result=ok role=server connections=1 echoed=200 count=200 elapsed_ms=540

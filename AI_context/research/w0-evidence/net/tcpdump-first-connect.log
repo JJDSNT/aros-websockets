@@ -1,0 +1,44 @@
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on aros0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+1797333216.352731 ARP, Request who-has 192.168.166.2 tell 0.0.0.0, length 72
+1797333217.622406 ARP, Request who-has 192.168.166.2 tell 0.0.0.0, length 72
+1797333219.222825 ARP, Request who-has 192.168.166.2 tell 0.0.0.0, length 72
+1797333221.347865 ARP, Request who-has 192.168.166.2 tell 192.168.166.2, length 72
+1797333223.222887 ARP, Request who-has 192.168.166.1 tell 192.168.166.2, length 72
+1797333223.222902 ARP, Reply 192.168.166.1 is-at ce:dc:92:cd:68:48, length 28
+1797333223.222976 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [S], seq 1675472912, win 65535, options [mss 1460,nop,wscale 4,nop,nop,sackOK,nop,nop,TS val 320010608 ecr 0], length 0
+1797333223.222993 IP 192.168.166.1.9601 > 192.168.166.2.51228: Flags [S.], seq 3674723710, ack 1675472913, win 65160, options [mss 1460,sackOK,TS val 2448571721 ecr 320010608,nop,wscale 10], length 0
+1797333223.223058 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [.], ack 1, win 8235, options [nop,nop,TS val 320010608 ecr 2448571721], length 0
+1797333223.223437 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [P.], seq 1:218, ack 1, win 8235, options [nop,nop,TS val 320010608 ecr 2448571721], length 217
+1797333223.223450 IP 192.168.166.1.9601 > 192.168.166.2.51228: Flags [.], ack 218, win 64, options [nop,nop,TS val 2448571722 ecr 320010608], length 0
+1797333223.224127 IP 192.168.166.1.9601 > 192.168.166.2.51228: Flags [P.], seq 1:204, ack 218, win 64, options [nop,nop,TS val 2448571722 ecr 320010608], length 203
+1797333223.224358 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [P.], seq 218:288, ack 204, win 8235, options [nop,nop,TS val 320010608 ecr 2448571722], length 70
+1797333223.224593 IP 192.168.166.1.9601 > 192.168.166.2.51228: Flags [P.], seq 204:270, ack 288, win 64, options [nop,nop,TS val 2448571723 ecr 320010608], length 66
+1797333223.224732 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [.], ack 270, win 8231, options [nop,nop,TS val 320010608 ecr 2448571723], length 0
+1797333223.224816 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [P.], seq 288:358, ack 270, win 8235, options [nop,nop,TS val 320010608 ecr 2448571723], length 70
+1797333223.225014 IP 192.168.166.1.9601 > 192.168.166.2.51228: Flags [P.], seq 270:336, ack 358, win 64, options [nop,nop,TS val 2448571723 ecr 320010608], length 66
+1797333223.225152 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [.], ack 336, win 8231, options [nop,nop,TS val 320010608 ecr 2448571723], length 0
+1797333223.225235 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [P.], seq 358:428, ack 336, win 8235, options [nop,nop,TS val 320010608 ecr 2448571723], length 70
+1797333223.225442 IP 192.168.166.1.9601 > 192.168.166.2.51228: Flags [P.], seq 336:402, ack 428, win 64, options [nop,nop,TS val 2448571724 ecr 320010608], length 66
+1797333223.225598 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [.], ack 402, win 8231, options [nop,nop,TS val 320010608 ecr 2448571724], length 0
+1797333223.225752 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [F.], seq 428, ack 402, win 8235, options [nop,nop,TS val 320010608 ecr 2448571724], length 0
+1797333223.225904 IP 192.168.166.1.9601 > 192.168.166.2.51228: Flags [F.], seq 402, ack 429, win 64, options [nop,nop,TS val 2448571724 ecr 320010608], length 0
+1797333223.225961 IP 192.168.166.2.51228 > 192.168.166.1.9601: Flags [.], ack 403, win 8235, options [nop,nop,TS val 320010608 ecr 2448571724], length 0
+1797333223.228784 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [S], seq 842896736, win 65535, options [mss 1460,nop,wscale 4,nop,nop,sackOK,nop,nop,TS val 4126210546 ecr 0], length 0
+1797333223.228806 IP 192.168.166.1.9602 > 192.168.166.2.65113: Flags [S.], seq 1022246634, ack 842896737, win 65160, options [mss 1460,sackOK,TS val 1426214372 ecr 4126210546,nop,wscale 10], length 0
+1797333223.228929 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [.], ack 1, win 8235, options [nop,nop,TS val 4126210546 ecr 1426214372], length 0
+1797333223.229087 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [P.], seq 1:218, ack 1, win 8235, options [nop,nop,TS val 4126210546 ecr 1426214372], length 217
+1797333223.229094 IP 192.168.166.1.9602 > 192.168.166.2.65113: Flags [.], ack 218, win 64, options [nop,nop,TS val 1426214372 ecr 4126210546], length 0
+1797333223.229845 IP 192.168.166.1.9602 > 192.168.166.2.65113: Flags [P.], seq 1:204, ack 218, win 64, options [nop,nop,TS val 1426214373 ecr 4126210546], length 203
+1797333223.230084 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [P.], seq 218:288, ack 204, win 8235, options [nop,nop,TS val 4126210546 ecr 1426214373], length 70
+1797333223.230320 IP 192.168.166.1.9602 > 192.168.166.2.65113: Flags [P.], seq 204:270, ack 288, win 64, options [nop,nop,TS val 1426214373 ecr 4126210546], length 66
+1797333223.230461 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [.], ack 270, win 8231, options [nop,nop,TS val 4126210546 ecr 1426214373], length 0
+1797333223.230598 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [P.], seq 288:358, ack 270, win 8235, options [nop,nop,TS val 4126210546 ecr 1426214373], length 70
+1797333223.230814 IP 192.168.166.1.9602 > 192.168.166.2.65113: Flags [P.], seq 270:336, ack 358, win 64, options [nop,nop,TS val 1426214374 ecr 4126210546], length 66
+1797333223.230967 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [.], ack 336, win 8231, options [nop,nop,TS val 4126210546 ecr 1426214374], length 0
+1797333223.231050 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [P.], seq 358:428, ack 336, win 8235, options [nop,nop,TS val 4126210546 ecr 1426214374], length 70
+1797333223.231240 IP 192.168.166.1.9602 > 192.168.166.2.65113: Flags [P.], seq 336:402, ack 428, win 64, options [nop,nop,TS val 1426214374 ecr 4126210546], length 66
+1797333223.231391 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [.], ack 402, win 8231, options [nop,nop,TS val 4126210546 ecr 1426214374], length 0
+1797333223.231544 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [F.], seq 428, ack 402, win 8235, options [nop,nop,TS val 4126210546 ecr 1426214374], length 0
+1797333223.231699 IP 192.168.166.1.9602 > 192.168.166.2.65113: Flags [F.], seq 402, ack 429, win 64, options [nop,nop,TS val 1426214375 ecr 4126210546], length 0
+1797333223.231762 IP 192.168.166.2.65113 > 192.168.166.1.9602: Flags [.], ack 403, win 8235, options [nop,nop,TS val 4126210546 ecr 1426214375], length 0

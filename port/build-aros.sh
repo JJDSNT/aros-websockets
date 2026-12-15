@@ -46,7 +46,7 @@ cmake -S "$src" -B "$build" -G Ninja \
 	-DLWS_WITH_SSL=ON -DLWS_WITH_MBEDTLS=ON \
 	-DLWS_WITH_HTTP3=OFF -DLWS_ROLE_QUIC=OFF \
 	-DLWS_WITH_STUB=OFF -DUNIX=ON \
-	-DLWS_HAVE_STRERROR=1 \
+	-DLWS_HAVE_STRERROR=1 -DLWS_WITH_SYS_ASYNC_DNS=OFF \
 	${LWS_EXTRA_CMAKE:-}
 ninja -C "$build" -k 0
 
@@ -77,6 +77,7 @@ link lws-ws-client-echo "$ex/ws-client/minimal-ws-client-echo/minimal-ws-client-
 link lws-http-client "$ex/http-client/minimal-http-client/minimal-http-client.c"
 link lws-loopback "$here/tests/lws-loopback.c"
 link lws-cancel "$here/tests/lws-cancel.c"
+link lws-peer "$here/tests/lws-peer.c"
 
 # Same check built natively on Linux, as a control for the test itself
 if [ "${LWS_LINUX_CONTROL:-1}" = 1 ]; then
@@ -90,5 +91,7 @@ if [ "${LWS_LINUX_CONTROL:-1}" = 1 ]; then
 		-o "$lbuild/lws-loopback" -L"$lbuild/lib" -lwebsockets -lpthread
 	cc -O2 -I"$src/include" -I"$lbuild/include" "$here/tests/lws-cancel.c" \
 		-o "$lbuild/lws-cancel" -L"$lbuild/lib" -lwebsockets -lpthread
+	cc -O2 -I"$src/include" -I"$lbuild/include" "$here/tests/lws-peer.c" \
+		-o "$lbuild/lws-peer" -L"$lbuild/lib" -lwebsockets -lpthread
 	echo "linked $lbuild/lws-loopback"
 fi

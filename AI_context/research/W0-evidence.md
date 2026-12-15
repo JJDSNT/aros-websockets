@@ -81,12 +81,36 @@ Runtime problems found and fixed along the way:
 1. `/dev/urandom` missing: context creation failed. Now `getentropy()`.
 2. A bus fault in `lws_server_get_canonical_hostname`. `SocketBase` was never opened, because the program had pulled the unopened definition from `libmbedtls.a`. Now `libnet` autoinit, plus the `mbedtls_net_init()` workaround.
 
+## Interoperability and TLS (independent peer)
+
+Peer: Python [websockets 17.4](https://pypi.org/project/websockets/17.4/), the pure wheel (sha256 `c6bd2c97…f9e9`) unpacked into `.work/peer-lib` with nothing installed. `port/tests/peer.py` runs it as an echo server (optionally TLS) or as a client that checks every echo. The AROS side is `port/tests/lws-peer.c`. Both use the same byte pattern.
+
+Network: `port/run-aros.sh` with `RUN_NET=1` creates a tap `aros0` in a private user and network namespace (host 192.168.166.1, AROS 192.168.166.2 on `tap.device`). This takes no sudo, makes no change to the host network and does not use the registry's shared `aros0`. The idea comes from aros-mcp `tests/aros/run_hosted.py`, without its image copy.
+
+TLS: `port/tests/make-certs.sh` creates a throwaway EC P-256 CA and a server certificate for `peer.test`, plus an unrelated CA. The AROS client loads the CA from a file (`SYS:certs/ca.pem`) through the lws file loader that replaces `MBEDTLS_FS_IO`. Reproduce everything with `port/tests/run-net.sh NAME`. Logs are in [w0-evidence/net/](w0-evidence/net/).
+
+| Check (AROS ↔ Python peer) | Result |
+|---|---|
+| Linux control, lws-peer ↔ peer.py, both directions | ok, 200 × 4 KiB each way |
+| AROS ws client, `peer.test` resolved by AROSTCP (`getaddrinfo`, db/hosts) | ok, 200 × 4 KiB, 119 ms |
+| AROS **wss client**, mbedTLS 3.6.7, chain and name verified | ok, 200 × 4 KiB, 183 ms |
+| wss, certificate name does not match (`wrong.test`) | refused: "CN does not match with the expected CN" |
+| wss, server chain not signed by the trusted CA | refused: "not correctly signed by the trusted CA" |
+| AROS ws server, Python client | ok, 200 × 4 KiB, 469 ms |
+
+Configuration change: `LWS_WITH_SYS_ASYNC_DNS=OFF`. lws' own resolver looks for Unix resolver files and found no servers. With it off, lws resolves through the stack's `getaddrinfo` (`RS_getaddrinfo`), which follows AROSTCP's DHCP, `db/hosts` and `netdb` configuration, so the stack's own resolver is used instead of a second one. The cost is that resolution blocks the service loop.
+
+Found along the way:
+
+- The first outbound connection after `startnet` took ~7 s. The [capture](w0-evidence/net/tcpdump-first-connect.log) shows AROSTCP probing its own address (`who-has 192.168.166.2 tell 0.0.0.0`, RFC 5227 style) for ~5 s before using it; then SYN, handshake and data are immediate. A second connection in the same boot took 0 ms at the clock's resolution. The cause is the stack, not lws (AROS-NET-7). The checks start with a warm-up connection.
+- The first TLS attempt failed with "certificate validity starts in the future". [time.log](w0-evidence/time.log): AROS `time()` was 10,797 s behind host UTC, with the host at UTC−3; `gmtime` equals `localtime` (AROS-TIME-1). The test certificates now start a day back. Real certificates issued within the last few hours fail the same way on any AROS west of UTC.
+
 ## Not yet verified (open W0/W1 items)
 
-- No TLS run. The mbedTLS client path is built but not exercised, and a TLS server is impossible with the SDK configuration (AROS-MBEDTLS-3).
-- No independent peer. The client and server are the same library in the same process. The next step is a host peer over TAP (needs a TAP entry in the registry) or a second guest program.
+- TLS server: impossible with the SDK mbedTLS configuration (AROS-MBEDTLS-3). TLS client resumption, client certificates and large transfers are not exercised.
+- Autobahn conformance suite: not run. The checks above are echo interoperability, not RFC 6455 conformance.
 - Not covered by the tests: socket I/O from several tasks, abnormal task exit, and more than 64 descriptors (AROS-CRT-2). Cross-thread cancel is covered above.
-- Async DNS finds no servers, because it reads Unix resolver configuration. It needs an AROS source (AROSTCP's db or `ENV:`). `getifaddrs` (builtin, SIOCGIFCONF) fails with errno 12 and needs investigation.
+- `getifaddrs` (builtin, SIOCGIFCONF) fails with errno 12 (AROS-NET-3) and needs investigation. Resolution through `getaddrinfo` blocks the service loop; non-blocking resolution would need an AROS async-DNS source.
 - m68k and the native Exec shared library (W3) are not started. Per-task bases and errno need a design there, as `libnet` autoinit is per program.
 - Not built: spawn/CGI (no fork), HTTP/3/QUIC.
 
