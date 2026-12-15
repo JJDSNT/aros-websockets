@@ -42,9 +42,9 @@ Out of tree, in `port/aros/`:
 - `src/lws-aros-mbedtls-net.c`: `mbedtls_net_init()`, the workaround for defect AROS-MBEDTLS-1.
 - `include/mbedtls_aros_config.h`: verbatim copy at `37ec9a91d0` (defect AROS-MBEDTLS-2).
 
-Upstream patch `port/patches/0001-aros-unix-platform.patch`: 11 files, +143/−6, sha256 `a0d8879d…9f81`.
+Upstream patch `port/patches/0001-aros-unix-platform.patch`: 13 files, +161/−7, sha256 `8aec8a80…1cb3`. The first runtime table used the 11-file version (`a0d8879d…9f81`); the service-wake change added the pipe operations.
 
-- AROS-specific, guarded by `__AROS__`: no `sys/mman.h`; `syslog.h`; `CloseSocket()` for sockets; no `SO_PRIORITY`; no supplementary groups; `ETHER_ADDR_LEN`; netinet includes in the public header; `getentropy()` in place of `/dev/urandom`, with context creation failing closed when entropy.resource cannot deliver.
+- AROS-specific, guarded by `__AROS__`: no `sys/mman.h`; `syslog.h`; `CloseSocket()` for sockets; no `SO_PRIORITY`; no supplementary groups; `ETHER_ADDR_LEN`; netinet includes in the public header; `getentropy()` in place of `/dev/urandom`, with context creation failing closed when entropy.resource cannot deliver; the service wake through an Exec signal in place of the pipe.
 - Generic, candidates for upstream: `IFF_RUNNING` from `IFF_DRV_RUNNING`; the builtin getifaddrs header in sysinfo; mbedTLS optional features guarded by mbedTLS's own macros (`MBEDTLS_SSL_ALPN`, `MBEDTLS_CIPHER_MODE_CFB`); certificate and key file loading through lws' `alloc_file()` when `MBEDTLS_FS_IO` is absent.
 
 Link order: `-lwebsockets -lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread`. `libnet` autoinit opens bsdsocket.library and registers the program's errno, which non-blocking connect/EAGAIN handling depends on.
@@ -62,7 +62,19 @@ Link order: `-lwebsockets -lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread`. `l
 | 50 × 64 KiB (64-bit extended length, fragmented delivery) | ok, 149 ms | ok, 39 ms |
 | 2000 × 16 B | ok, 554 ms | ok, 60 ms |
 
-The guest shut down cleanly (`bootstrap_rc=0`). The times are a single sample each, measured inside one process over loopback. They are not a performance claim.
+The guest shut down cleanly (`bootstrap_rc=0`). The times are a single sample each, measured inside one process over loopback. They are not a performance claim. The AROS hosted clock advances in ~4.4–4.9 ms steps ([clock.log](w0-evidence/clock.log), defect AROS-CLOCK-1), so AROS times carry that resolution.
+
+### Cross-thread service wake
+
+`port/tests/lws-cancel.c`: an idle context is serviced on the main thread, a second pthread calls `lws_cancel_service()` 20 times, and each wake (`LWS_CALLBACK_EVENT_WAIT_CANCELLED`) is counted. The test also counts the loop iterations in one idle second, so a loop that cannot really wait is detected.
+
+| Build | Result |
+|---|---|
+| Linux control | 20/20 wakes, 4 idle iterations/s, mean 101 µs |
+| AROS, unix pipe (before) | **0/20 wakes**, 5 idle iterations/s: the pipe is a posixc descriptor, invisible to `WaitSelect()`, and its number could alias a bsdsocket descriptor |
+| AROS, Exec signal wake (after) | 20/20 wakes, 6 idle iterations/s ([cancel.log](w0-evidence/cancel.log)). Latency is below the clock resolution |
+
+Design (`port/aros/include/lws_aros_wake.h`): the service task allocates an Exec signal. `lws_cancel_service()` from any task becomes `Signal()`, and the `poll()` shim passes the signal in `WaitSelect()`'s mask and marks a stand-in UDP descriptor readable. Constraints: the context must be created on the task that services it, and there are at most 16 service tasks per program.
 
 Runtime problems found and fixed along the way:
 
@@ -73,13 +85,12 @@ Runtime problems found and fixed along the way:
 
 - No TLS run. The mbedTLS client path is built but not exercised, and a TLS server is impossible with the SDK configuration (AROS-MBEDTLS-3).
 - No independent peer. The client and server are the same library in the same process. The next step is a host peer over TAP (needs a TAP entry in the registry) or a second guest program.
-- Not covered by the test: concurrency across tasks, abnormal task exit, `lws_cancel_service()` from another task (the unix pipe is a posixc descriptor that `WaitSelect` cannot wait on), and more than 64 descriptors.
+- Not covered by the tests: socket I/O from several tasks, abnormal task exit, and more than 64 descriptors (AROS-CRT-2). Cross-thread cancel is covered above.
 - Async DNS finds no servers, because it reads Unix resolver configuration. It needs an AROS source (AROSTCP's db or `ENV:`). `getifaddrs` (builtin, SIOCGIFCONF) fails with errno 12 and needs investigation.
-- `time_t` is 32-bit on AROS x86_64 (seen in the conversion warnings), a 2038 limit for certificate validity and timers.
 - m68k and the native Exec shared library (W3) are not started. Per-task bases and errno need a design there, as `libnet` autoinit is per program.
 - Not built: spawn/CGI (no fork), HTTP/3/QUIC.
 
 ## Limitations recorded
 
 - HTTP/3/QUIC needs warmcat's patched mbedTLS (QUIC transport API). The CMake configuration refuses upstream mbedTLS (AROS-MBEDTLS-4).
-- AROS mbedTLS defects AROS-MBEDTLS-1…3 are in the [roadmap](../../docs/roadmap.md#known-aros-defects-to-fix-later).
+- Every AROS defect found, verified or suspected (mbedTLS, clock, time_t, FD_SETSIZE, headers, networking, strip), is listed in the [roadmap](../../docs/roadmap.md#known-aros-defects-to-fix-later).

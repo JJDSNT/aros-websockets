@@ -20,6 +20,19 @@ index cd2134f..fa51bd0 100644
  #include <sys/socket.h>
  #include <netinet/in.h>
  #endif
+diff --git a/lib/io/pipe/ops-pipe.c b/lib/io/pipe/ops-pipe.c
+index 2700c79..3eebac3 100644
+--- a/lib/io/pipe/ops-pipe.c
++++ b/lib/io/pipe/ops-pipe.c
+@@ -41,6 +41,8 @@ rops_handle_POLLIN_pipe(struct lws_context_per_thread *pt, struct lws *wsi,
+ 				wsi->io->desc.sockfd, LWS_ERRNO);
+ 		return LWS_HPI_RET_PLEASE_CLOSE_ME;
+ 	}
++#elif defined(__AROS__)
++	/* an Exec signal woke us (lws_aros_wake.h): nothing to drain */
+ #elif !defined(WIN32) && !defined(_WIN32)
+ 	char s[100];
+ 	int n;
 diff --git a/lib/plat/unix/private-lib-plat-unix.h b/lib/plat/unix/private-lib-plat-unix.h
 index d8ca3a2..312ba0b 100644
 --- a/lib/plat/unix/private-lib-plat-unix.h
@@ -151,6 +164,56 @@ index 08ae26e..145d3d1 100644
  	while (done < len) {
  		/* coverity[tainted_scalar] */
  		ssize_t n = read(context->fd_random, p + done, len - done);
+diff --git a/lib/plat/unix/unix-pipe.c b/lib/plat/unix/unix-pipe.c
+index b9bfe10..1092347 100644
+--- a/lib/plat/unix/unix-pipe.c
++++ b/lib/plat/unix/unix-pipe.c
+@@ -26,6 +26,9 @@
+ #define _GNU_SOURCE
+ #endif
+ #include "private-lib-core.h"
++#if defined(__AROS__)
++#include <lws_aros_wake.h>
++#endif
+ 
+ int
+ lws_plat_pipe_create(struct lws *wsi)
+@@ -33,6 +36,12 @@ lws_plat_pipe_create(struct lws *wsi)
+ 	struct lws_context_per_thread *pt = &wsi->a.context->pt[(int)wsi->tsi];
+ 	int n;
+ 
++#if defined(__AROS__)
++	/* Exec signal wake, see lws_aros_wake.h */
++	pt->dummy_pipe_fds[1] = -1;
++	return lws_aros_wake_create(&pt->dummy_pipe_fds[0]);
++#endif
++
+ #if defined(LWS_HAVE_EVENTFD)
+ 	pt->dummy_pipe_fds[0] = eventfd(0, EFD_CLOEXEC | EFD_NONBLOCK);
+ 	pt->dummy_pipe_fds[1] = -1;
+@@ -73,7 +82,9 @@ int
+ lws_plat_pipe_signal(struct lws_context *ctx, int tsi)
+ {
+ 	struct lws_context_per_thread *pt = &ctx->pt[tsi];
+-#if defined(LWS_HAVE_EVENTFD)
++#if defined(__AROS__)
++	return lws_aros_wake_signal(pt->dummy_pipe_fds[0]);
++#elif defined(LWS_HAVE_EVENTFD)
+ 	eventfd_t value = 1;
+ 
+ 	return eventfd_write(pt->dummy_pipe_fds[0], value);
+@@ -95,7 +106,11 @@ lws_plat_pipe_close(struct lws *wsi)
+ 	if (pt->dummy_pipe_fds[0] != LWS_SOCK_INVALID) {
+ 		if (wsi->io->desc.sockfd == pt->dummy_pipe_fds[0])
+ 			wsi->io->desc.sockfd = LWS_SOCK_INVALID;
++#if defined(__AROS__)
++		lws_aros_wake_close(pt->dummy_pipe_fds[0]);
++#else
+ 		close(pt->dummy_pipe_fds[0]);
++#endif
+ 		pt->dummy_pipe_fds[0] = LWS_SOCK_INVALID;
+ 	}
+ 	if (pt->dummy_pipe_fds[1] != LWS_SOCK_INVALID) {
 diff --git a/lib/plat/unix/unix-sockets.c b/lib/plat/unix/unix-sockets.c
 index bce0e9a..a67e1f3 100644
 --- a/lib/plat/unix/unix-sockets.c

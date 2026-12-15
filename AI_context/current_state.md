@@ -6,4 +6,6 @@ W0 in progress on branch `w0-lws-port` (worktree `~/aros-websockets-w0-claude`, 
 
 Blockers recorded in the [roadmap](../docs/roadmap.md#known-aros-defects-to-fix-later): AROS mbedTLS is client-only (no TLS server, ALPN), its SDK header does not match the archives, and its net object defines SocketBase. Fixes are AROS changes that need owner authorization.
 
-Next: independent peer over TAP, TLS client run, cross-task cancel and the 64-descriptor limit, async DNS source, m68k build.
+Cross-thread `lws_cancel_service()` works through an Exec signal wake (it failed 0/20 with the unix pipe). Every AROS defect found is in the roadmap, marked verified or suspected.
+
+Next: independent peer over TAP, TLS client run, the 64-descriptor limit, async DNS source, m68k build.

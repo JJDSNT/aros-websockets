@@ -76,6 +76,7 @@ link lws-ws-server-echo "$ex/ws-server/minimal-ws-server-echo/minimal-ws-server-
 link lws-ws-client-echo "$ex/ws-client/minimal-ws-client-echo/minimal-ws-client-echo.c"
 link lws-http-client "$ex/http-client/minimal-http-client/minimal-http-client.c"
 link lws-loopback "$here/tests/lws-loopback.c"
+link lws-cancel "$here/tests/lws-cancel.c"
 
 # Same check built natively on Linux, as a control for the test itself
 if [ "${LWS_LINUX_CONTROL:-1}" = 1 ]; then
@@ -87,5 +88,7 @@ if [ "${LWS_LINUX_CONTROL:-1}" = 1 ]; then
 	ninja -C "$lbuild" >/dev/null
 	cc -O2 -I"$src/include" -I"$lbuild/include" "$here/tests/lws-loopback.c" \
 		-o "$lbuild/lws-loopback" -L"$lbuild/lib" -lwebsockets -lpthread
+	cc -O2 -I"$src/include" -I"$lbuild/include" "$here/tests/lws-cancel.c" \
+		-o "$lbuild/lws-cancel" -L"$lbuild/lib" -lwebsockets -lpthread
 	echo "linked $lbuild/lws-loopback"
 fi

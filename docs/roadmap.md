@@ -20,11 +20,40 @@ W3 is the explicit completion boundary of the first functional delivery. Express
 
 ## Known AROS defects to fix later
 
-Found during W0 (2026-12-15) in the AROS mbedTLS port (`workbench/libs/mbedtls`, AROS `37ec9a91d0`, hosted-x86_64 pair `2026-12-12-37ec9a91d0-image`). Each fix is a change to the AROS repository and needs owner authorization; the port carries the listed workaround until then. Fixing them belongs to the shared mbedTLS initiative; rows marked Express block W2 acceptance.
+Every possible AROS defect found while porting, kept here so that none is lost. Status is **verified** (reproduced, with the evidence named) or **suspected** (seen indirectly or inferred, still to be confirmed). Scope: AROS `37ec9a91d0`, hosted-x86_64 pair `2026-12-12-37ec9a91d0-image`, unless stated. Each fix is a change to the AROS repository and needs owner authorization. Until then the port carries the listed workaround and removes it once AROS is fixed. Rows marked Express block W2 acceptance.
 
-| Id | Defect | Effect | Port workaround | Blocks |
+### mbedTLS port (`workbench/libs/mbedtls`)
+
+| Id | Status | Defect | Effect | Port workaround | Blocks |
+|---|---|---|---|---|---|
+| AROS-MBEDTLS-1 | verified (link error) | `mbedtls_net_aros.c` defines `struct Library *SocketBase` instead of declaring it, and `mbedtls_net_init()` lazily opens bsdsocket.library without registering errno | A program linking `libmbedtls.a` and `libnet.a` (the standard bsdsocket autoinit) fails with a multiple definition of `SocketBase`. Without libnet, socket errno never reaches `errno` | `port/aros/src/lws-aros-mbedtls-net.c` supplies `mbedtls_net_init()` so the AROS object stays out of the link | consumers of mbedTLS's own net layer |
+| AROS-MBEDTLS-2 | verified (unresolved symbols) | The SDK installs upstream's default `mbedtls_config.h`, while the archives are built with `mbedtls_aros_config.h`, which is not installed | Consumers compile against another configuration than the archives they link: unresolved symbols at best, mismatched structure layouts at worst | copy in `port/aros/include/mbedtls_aros_config.h` | all mbedTLS consumers |
+| AROS-MBEDTLS-3 | verified (configuration) | `mbedtls_aros_config.h` is client-only: no `MBEDTLS_SSL_SRV_C`, `MBEDTLS_SSL_ALPN`, `MBEDTLS_FS_IO`, `MBEDTLS_THREADING_C`, `MBEDTLS_CIPHER_MODE_CFB` or session tickets | No TLS server (no WSS/HTTPS server), no HTTP/2 over TLS, TLS state not thread-safe | file loading through lws; ALPN and CFB disabled at compile time | Express: W2 HTTPS and WSS server |
+| AROS-MBEDTLS-4 | verified (configure refuses) | Upstream mbedTLS lacks the QUIC transport API HTTP/3 needs; warmcat's patched mbedTLS has it | No HTTP/3/QUIC | `LWS_WITH_HTTP3=OFF` | W4 |
+
+### C runtime, clock and headers
+
+| Id | Status | Defect | Effect | Port workaround |
 |---|---|---|---|---|
-| AROS-MBEDTLS-1 | `mbedtls_net_aros.c` defines `struct Library *SocketBase` instead of declaring it, and `mbedtls_net_init()` lazily opens bsdsocket.library without registering errno | Any program that links `libmbedtls.a` and `libnet.a` (the standard bsdsocket autoinit) fails with a multiple definition of `SocketBase`; without libnet, socket errno never reaches the program's `errno` | `port/aros/src/lws-aros-mbedtls-net.c` supplies `mbedtls_net_init()` so the AROS object stays out of the link | consumers that use mbedTLS's own net layer |
-| AROS-MBEDTLS-2 | The SDK installs upstream's default `mbedtls_config.h`, while `libmbedtls.a`, `libmbedx509.a` and `libmbedcrypto.a` are built with `mbedtls_aros_config.h`, which is not installed | Consumers compile against a different configuration from the archives they link: unresolved symbols at best, mismatched structure layouts at worst | verbatim copy in `port/aros/include/mbedtls_aros_config.h`, selected with `MBEDTLS_CONFIG_FILE` | all mbedTLS consumers |
-| AROS-MBEDTLS-3 | `mbedtls_aros_config.h` is client-only: no `MBEDTLS_SSL_SRV_C`, `MBEDTLS_SSL_ALPN`, `MBEDTLS_FS_IO`, `MBEDTLS_THREADING_C`, `MBEDTLS_CIPHER_MODE_CFB` or session tickets | No TLS server, so no WSS/HTTPS server; no HTTP/2 over TLS (ALPN); TLS state is not thread-safe | file loading through lws' own reader; ALPN and CFB disabled at compile time; TLS server unavailable | Express: W2 HTTPS and WSS server |
-| AROS-MBEDTLS-4 | Upstream mbedTLS lacks the QUIC transport API that libwebsockets' HTTP/3 needs (warmcat's patched mbedTLS provides it) | No HTTP/3/QUIC with the AROS mbedTLS | `LWS_WITH_HTTP3=OFF` | W4 |
+| AROS-CLOCK-1 | verified (`port/tests/clock-probe.c`, hosted) | `clock_gettime(CLOCK_MONOTONIC/REALTIME)` and `gettimeofday()` advance in steps of about 4.4–4.9 ms, while `clock_getres()` reports 1 µs (Linux control: ~100 ns steps) | Timers, deadlines and latency measurements below ~5 ms are invisible, and the reported resolution is wrong. m68k not measured | none; timing evidence is reported with this resolution |
+| AROS-CRT-1 | verified (compiler diagnostics) | `time_t` is a 32-bit `int` on x86_64 | Year 2038 overflow for certificate validity, cookies and timers | none |
+| AROS-CRT-2 | verified (header) | posixc `FD_SETSIZE` is 64 | `select`/`WaitSelect` cover at most 64 descriptors, which caps lws connections per service task | `poll()` shim fails with `EINVAL` above the limit |
+| AROS-CRT-3 | verified (`-Wmissing-field-initializers` in lws `logs.c`) | The pthread static mutex initializer leaves `struct SemaphoreRequest` `sr_Pad` uninitialized | Every consumer of `PTHREAD_MUTEX_INITIALIZER` built with `-Wextra -Werror` fails | warning demoted |
+| AROS-CRT-4 | suspected (header reading) | `defines/bsdsocket.h` hides `CloseSocket`/`WaitSelect` and others when `<pthread.h>` was included first, and `<pthread.h>` only provides the cancellation wrappers when the bsdsocket headers came first | With pthread.h first, socket calls may be undeclared | forced header includes bsdsocket first |
+
+### Networking (bsdsocket, AROSTCP, net headers)
+
+| Id | Status | Defect | Effect | Port workaround |
+|---|---|---|---|---|
+| AROS-NET-1 | verified (link probes) | No `poll()`, `socketpair()`, `getifaddrs()`/`<ifaddrs.h>`, `eventfd`; `getaddrinfo`, `inet_ntop` and `inet_pton` only with `__CONFIG_ROADSHOW__` | Portable network code needs shims or special defines | `poll()` over `WaitSelect()`, builtin getifaddrs, `__CONFIG_ROADSHOW__` |
+| AROS-NET-2 | verified (`-Wpointer-sign`) | The `inet_ntop` binding returns `STRPTR` (`unsigned char *`), not POSIX `const char *` | Type errors in conforming callers | cast in the lws patch |
+| AROS-NET-3 | verified (runtime log), cause unknown | The SIOCGIFCONF interface enumeration (lws builtin getifaddrs) fails with errno 12 (ENOMEM) in the hosted guest | Interface listing and binding by interface name fail | none yet; investigate the AROSTCP ioctl |
+| AROS-NET-4 | suspected | `<net/if.h>` has only `IFF_DRV_RUNNING`, not the userland `IFF_RUNNING` | Portable code using `IFF_RUNNING` fails to build | generic define in the lws patch |
+| AROS-NET-5 | suspected (documented by the AROS libssh port, not reproduced here) | `<net/if.h>` and `<netinet/tcp.h>` are not self-contained | Include order matters | forced header includes the prerequisites |
+| AROS-NET-6 | verified by design | Socket descriptors belong to the task that opened its bsdsocket base, and pipes are posixc descriptors that `WaitSelect()` cannot wait on | Unix-style cross-thread wakeups do not work | Exec signal wake (`lws_aros_wake.h`): the native design, not a workaround |
+
+### Tools
+
+| Id | Status | Defect | Effect | Port workaround |
+|---|---|---|---|---|
+| AROS-TOOL-1 | verified in the 2026-12-06 W0 research, not re-run | A plain `strip` removes the relocation sections that AROS ELF executables need | The stripped program faults at startup | use `strip --strip-debug` |

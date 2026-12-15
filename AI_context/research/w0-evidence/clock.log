@@ -1,0 +1,3 @@
+CLOCK_MONOTONIC getres_ns=1000 min_step_ns=4371000 reads=108280 same=108239
+CLOCK_REALTIME getres_ns=1000 min_step_ns=4927000 reads=93266 same=93225
+gettimeofday min_step_us=4847

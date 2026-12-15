@@ -8,13 +8,18 @@
 #include <string.h>
 #include <sys/select.h>
 #include <poll.h>
+#include <exec/types.h>
+
+/* lws-aros-wake.c */
+ULONG lws_aros_wake_mask(int *fd);
 
 int
 poll(struct pollfd *fds, nfds_t nfds, int timeout_ms)
 {
 	fd_set r, w, e;
 	struct timeval tv, *ptv = NULL;
-	int maxfd = -1, n;
+	int maxfd = -1, n, wake_fd = -1;
+	ULONG wake, sigs;
 	nfds_t i;
 
 	FD_ZERO(&r);
@@ -44,9 +49,25 @@ poll(struct pollfd *fds, nfds_t nfds, int timeout_ms)
 		ptv = &tv;
 	}
 
-	n = WaitSelect(maxfd + 1, &r, &w, &e, ptv, NULL);
-	if (n <= 0)
+	/*
+	 * A task that services an lws context also waits for its wake signal
+	 * (lws_aros_wake.h): it marks the stand-in descriptor readable.
+	 */
+	wake = lws_aros_wake_mask(&wake_fd);
+	sigs = wake;
+	n = WaitSelect(maxfd + 1, &r, &w, &e, ptv, wake ? &sigs : NULL);
+	if (n < 0)
 		return n;
+	if (!n) {
+		/* woken by a signal or timed out: no descriptor is ready */
+		FD_ZERO(&r);
+		FD_ZERO(&w);
+		FD_ZERO(&e);
+	}
+	if (wake && (sigs & wake) && wake_fd >= 0 && wake_fd < FD_SETSIZE)
+		FD_SET(wake_fd, &r);
+	else if (!n)
+		return 0;
 
 	n = 0;
 	for (i = 0; i < nfds; i++) {
