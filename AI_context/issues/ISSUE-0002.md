@@ -16,7 +16,7 @@ Authorized by the owner on 2026-12-15. Branch `w1-static-sdk`, hosted x86_64.
 - [x] Upstream minimal examples and api-tests through lws' own CMake (`LWS_WITHOUT_TESTAPPS=OFF`, `LWS_WITH_MINIMAL_EXAMPLES=ON`): 177 executables build. 7 fail on POSIX AROS lacks: `fork`, `socketpair`, `mkdirat`, `mkdtemp`, termios.
 - [x] Build fixes: no `-pthread` on AROS (AROS-TOOL-2, patch); `CMAKE_DL_LIBS` cleared (`port/cmake/aros-project.cmake`).
 - [x] Warning classification: 27 warnings, mostly from AROS headers and prototypes (unsigned `tv_sec` against signed 32-bit `time_t`, `htonl`, `int` lengths in bsdsocket, CMSG macros). Fixes would belong in AROS; not patched in lws.
-- [ ] Runtime of the 98 upstream api-tests on AROS: running when the session paused (first 3 passed). Results to record, with a Linux control for any failures.
+- [ ] Runtime of the 98 upstream api-tests on AROS. Run `api-1` passed the first 3 (`base32`, `cache-blob`, `api-test-network`). The 4th, `lws-api-test-client-final-callback`, hung with no output until the guest timeout (1500 s), so the rest did not run. Next: a per-test timeout in the guest, so that one hang does not stop the run. Then investigate this test on AROS against a Linux control.
 - [ ] Decide on a default for `fd_limit_per_thread` on AROS.
 - [ ] Evidence write-up (W1-evidence.md).
 - [ ] m68k: still blocked (no qualified pair).

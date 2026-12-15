@@ -15,7 +15,7 @@ Direction approved: comprehensive libwebsockets port for AROS, static link libra
 
 ## W1 — in progress (authorized 2026-12-15)
 
-See [ISSUE-0002](issues/ISSUE-0002.md) for progress and open items. Resume there. The api-test run in a guest was interrupted by the session end and must be rerun: `.work/runs/api-1`.
+See [ISSUE-0002](issues/ISSUE-0002.md) for progress and open items. Resume there. The api-test run (`.work/runs/api-1`) stopped at a test that hung (see ISSUE-0002); it needs a per-test timeout and a rerun.
 
 ## W1 inputs recorded at W0 close
 
