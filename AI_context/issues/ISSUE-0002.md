@@ -24,3 +24,5 @@ Authorized by the owner on 2026-12-15. Branch `w1-static-sdk`, hosted x86_64.
 ## Owner notes
 
 - W2 TLS server: also evaluate the AROS contrib mbedTLS as reference or alternative; the adaptation may stay within this project (roadmap note).
+
+- W1 descriptor limit: prefer an adaptive default for `fd_limit_per_thread` based on available memory at context creation, accounting for per-descriptor allocation costs, effective AROS TCP/IP/socket limits and sensible lower and upper bounds. Preserve explicit application configuration and upstream API semantics. Review existing lws sizing mechanisms before adding port-specific logic; avoid duplication. Qualify the default across representative memory budgets (including low-memory targets when a qualified pair is available). Exact sizing formula and bounds remain to be evaluated; this is an owner design note, not a completed implementation.
