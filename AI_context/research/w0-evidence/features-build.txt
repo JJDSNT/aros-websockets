@@ -1,0 +1,98 @@
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/plat/unix/unix-sockets.c:541:23: warning: conversion to 'LONG' {aka 'int'} from 'socklen_t' {aka 'unsigned int'} may change the sign of the result [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/tls/tls-server.c:983:13: warning: conversion to 'int' from 'unsigned int' may change the sign of the result [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/core/logs.c:259:10: warning: conversion to 'time_t' {aka 'int'} from 'unsigned int' may change the sign of the result [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/core/logs.c:439:1: warning: missing initializer for field 'sr_Pad' of 'struct SemaphoreRequest' [-Wmissing-field-initializers]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/misc/getifaddrs.c:236:36: warning: signed conversion from 'unsigned int' to 'int' changes value from '3222300964' to '-1072666332' [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/misc/getifaddrs.c:236:49: warning: signed conversion from 'unsigned int' to 'int' changes value from '3223349521' to '-1071617775' [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/core-net/txpacer.c:103:26: warning: conversion to 'unsigned int' from 'int' may change the sign of the result [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/core-net/txpacer.c:103:16: warning: conversion to 'time_t' {aka 'int'} from 'unsigned int' may change the sign of the result [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/include/libwebsockets.h:246:35: warning: conversion from 'long unsigned int' to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/include/libwebsockets.h:246:35: warning: conversion from 'long unsigned int' to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/include/libwebsockets.h:246:35: warning: conversion from 'long unsigned int' to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/include/libwebsockets.h:246:35: warning: conversion from 'long unsigned int' to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/include/libwebsockets.h:246:35: warning: conversion from 'long unsigned int' to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/include/libwebsockets.h:246:35: warning: conversion from 'long unsigned int' to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/include/libwebsockets.h:246:35: warning: conversion from 'long unsigned int' to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/network.c:163:9: warning: conversion to 'LONG' {aka 'int'} from 'unsigned int' may change the sign of the result [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/network.c:190:6: warning: conversion to 'LONG' {aka 'int'} from 'unsigned int' may change the sign of the result [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/network.c:474:45: warning: conversion from 'uint32_t' {aka 'unsigned int'} to 'uint16_t' {aka 'short unsigned int'} may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/network.c:474:45: warning: conversion from 'uint32_t' {aka 'unsigned int'} to 'uint16_t' {aka 'short unsigned int'} may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/network.c:1001:12: warning: conversion from 'size_t' {aka 'long unsigned int'} to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/network.c:1004:12: warning: conversion from 'size_t' {aka 'long unsigned int'} to 'int' may change value [-Wconversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/service.c:951:16: warning: unsigned conversion from 'int' to 'socklen_t' {aka 'unsigned int'} changes value from '-16' to '4294967280' [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/service.c:951:16: warning: unsigned conversion from 'int' to 'long unsigned int' changes value from '-16' to '18446744073709551600' [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/service.c:951:16: warning: unsigned conversion from 'int' to 'socklen_t' {aka 'unsigned int'} changes value from '-16' to '4294967280' [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/service.c:955:24: warning: unsigned conversion from 'int' to 'long unsigned int' changes value from '-16' to '18446744073709551600' [-Wsign-conversion]
+~/aros-websockets-w0-claude/.work/lws-5.1.0/lib/io/service.c:960:24: warning: unsigned conversion from 'int' to 'long unsigned int' changes value from '-16' to '18446744073709551600' [-Wsign-conversion]
+linked ~/aros-websockets-w0-claude/.work/build-x86_64-features/examples/lws-ws-server-echo
+linked ~/aros-websockets-w0-claude/.work/build-x86_64-features/examples/lws-ws-client-echo
+~/aros-websockets-w0-claude/.work/lws-5.1.0/minimal-examples-lowlevel/http-client/minimal-http-client/minimal-http-client.c:403:3: warning: 'lws_parse_uri' is deprecated [-Wdeprecated-declarations]
+linked ~/aros-websockets-w0-claude/.work/build-x86_64-features/examples/lws-http-client
+linked ~/aros-websockets-w0-claude/.work/build-x86_64-features/examples/lws-loopback
+linked ~/aros-websockets-w0-claude/.work/build-x86_64-features/examples/lws-cancel
+linked ~/aros-websockets-w0-claude/.work/build-x86_64-features/examples/lws-peer
+linked ~/aros-websockets-w0-claude/.work/build-x86_64-features/examples/fd-probe
+#define LWS_ROLE_H1
+#define LWS_ROLE_H2
+#define LWS_ROLE_RAW
+#define LWS_ROLE_RAW_FILE
+#define LWS_ROLE_WS
+#define LWS_ROLE_MQTT
+#define LWS_WITH_ACCESS_LOG
+#define LWS_WITH_CONMON
+#define LWS_WITH_CUSTOM_HEADERS
+#define LWS_WITH_DIR
+#define LWS_WITH_DLO
+#define LWS_WITH_FILE_OPS
+#define LWS_WITH_GENCRYPTO
+#define LWS_WITH_GZINFLATE
+#define LWS_WITH_HTTP2
+#define LWS_WITH_HTTP_BASIC_AUTH
+#define LWS_WITH_HTTP_DIGEST_AUTH
+#define LWS_WITH_HTTP_PROXY
+#define LWS_WITH_HTTP_UNCOMMON_HEADERS
+#define LWS_WITH_IPV4
+#define LWS_WITH_IPV6
+#define LWS_WITH_JOSE
+#define LWS_WITH_CBOR
+#define LWS_WITH_CBOR_FLOAT
+#define LWS_WITH_JSONRPC
+#define LWS_WITH_LEJP
+#define LWS_WITH_LHP
+#define LWS_WITH_LHP_UA_FLASH
+#define LWS_WITH_HL
+#define LWS_WITH_HL_LANG_C
+#define LWS_WITH_HL_LANG_DIFF
+#define LWS_WITH_MD
+#define LWS_WITH_LWSAC
+#define LWS_WITH_MBEDTLS
+#define LWS_WITH_NETWORK
+#define LWS_WITH_CACHE_NSCOOKIEJAR
+#define LWS_WITH_CACHE_BLOB
+#define LWS_WITH_CLIENT
+#define LWS_WITH_SERVER
+#define LWS_WITH_PEER_LIMITS
+#define LWS_WITH_JPEG
+#define LWS_WITH_SVG
+#define LWS_WITH_GIF
+#define LWS_WITH_POLL
+#define LWS_WITH_RANGES
+#define LWS_WITH_SECURE_STREAMS
+#define LWS_WITH_SERVER_STATUS
+#define LWS_WITH_SYS_SMD
+#define LWS_WITH_SOCKS5
+#define LWS_WITH_STRUCT_JSON
+#define LWS_WITH_SYS_NTPCLIENT
+#define LWS_WITH_SYS_INFO
+#define LWS_WITH_UPNG
+#define LWS_WITH_SYS_STATE
+#define LWS_WITH_THREADPOOL
+#define LWS_WITH_TLS
+#define LWS_WITH_TCP_TLS
+#define LWS_WITH_TLS_SESSIONS
+#define LWS_WITH_UDP
+#define LWS_WITH_UNIX_SOCK
+#define LWS_WITH_UPNG
+#define LWS_WITH_SVG
+#define LWS_WITH_GIF
+#define LWS_WITH_WOL

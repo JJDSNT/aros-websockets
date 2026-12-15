@@ -1,0 +1,2 @@
+listening port=9701
+result=ok role=server connections=1 echoed=1 count=1 elapsed_ms=5080 peak=1 mem_start=250463296 mem_peak=250348784

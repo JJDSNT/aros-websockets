@@ -1,0 +1,8 @@
+pair=~/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image
+image=~/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image/guest
+inputs=~/aros-websockets-w0-claude/.work/runs/reg-1/inputs
+ca239134d0357a9e57518b5ca1ed76312532055d61a889e4c9c7860de9cb2ba2  ./C/lws-cancel
+ae62e8f6eb222a250bfce465bc6b92ee5e55c6df36eb6d4733fa65afb67fbd2a  ./C/lws-loopback
+28a8da72b0c9343cd1d4955dcb063f928ef1d49e72e9845ede9a3c348cf11aa5  ./S/User-Startup
+3ca5fbb7a64dd9046c3282134f5a900e55f59ff888a369721a1c2fccabfb5939  ./S/run
+bootstrap_rc=0

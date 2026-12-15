@@ -1,0 +1,9 @@
+pair=~/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image
+image=~/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image/guest
+inputs=~/aros-websockets-w0-claude/.work/runs/net-arp-1/inputs
+764f4d618eca35668fa75376d627ee7d63e5eb972e3dec2142eff0211341a7c7  ./C/lws-peer
+28a8da72b0c9343cd1d4955dcb063f928ef1d49e72e9845ede9a3c348cf11aa5  ./S/User-Startup
+57b0794755bb9a80418ff088cc58e92df441ea9060c6541e68a7589f08c43487  ./S/run
+949285100e2f1f0b4beaa110116db4fd1bad94608f15157dfa5d811cdb867798  ./System/Network/AROSTCP/db/interfaces
+bootstrap_rc=0
+host_rc=143

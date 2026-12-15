@@ -1,6 +1,6 @@
 ---
 id: ISSUE-0001
-status: in-progress
+status: review
 priority: high
 blockers: []
 ---
@@ -22,5 +22,12 @@ Owner resumed work and authorized proceeding. [Evidence](../research/W0-evidence
 - [x] AROS adaptation notes: compat layer and upstream patch documented.
 - [x] Explicit blockers: AROS mbedTLS defects in the roadmap; open items in the evidence.
 - [x] First runtime evidence (beyond W0): WS loopback echo in hosted AROS, 4 workloads.
-- [ ] Dependency and feature matrix beyond the enabled defaults (MQTT, SSE, HTTP/2 runtime).
-- [ ] m68k cross-build.
+- [x] Dependency and feature matrix: default build and a variant with MQTT and 11 other options build. MQTT, SSE and HTTP/2 runtime move to W2.
+- [x] Interoperability with an independent peer, and the WSS client with verification (beyond W0).
+- [x] Descriptor limit: the 64 cap of the shim removed and verified to 1000 simultaneous connections; lws' own 2560 ceiling measured and lifted with `fd_limit_per_thread`.
+- [x] Early shared-library audit: mutable globals and per-task bsdsocket base listed for W3.
+- [ ] m68k cross-build: **blocked**, no qualified m68k pair or image in `~/aros-sdk`. Carried to W1 as an explicit blocker.
+
+## Closure — 2026-12-15
+
+W0 acceptance criteria met on hosted x86_64. Status `review`: waiting for owner acceptance before W1 starts. Closure report: [W0 evidence](../research/W0-evidence.md).

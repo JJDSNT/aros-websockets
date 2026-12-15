@@ -1,0 +1,2 @@
+[2026/12/15 08:35:33:4719] E: lws_interface_to_sa: unable to getifaddrs: errno 12
+result=ok established=1 sent=2000 matched=2000 count=2000 size=16 elapsed_ms=405

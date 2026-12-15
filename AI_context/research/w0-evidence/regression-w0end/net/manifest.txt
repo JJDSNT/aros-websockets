@@ -1,0 +1,12 @@
+pair=~/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image
+image=~/aros-sdk/hosted-x86_64/2026-12-12-37ec9a91d0-image/guest
+inputs=~/aros-websockets-w0-claude/.work/runs/net-w0end/inputs
+a8ec76027c4479709c1b7d8c79c4fe4b81244802d8302720610877a68aa95f09  ./C/lws-peer
+28a8da72b0c9343cd1d4955dcb063f928ef1d49e72e9845ede9a3c348cf11aa5  ./S/User-Startup
+a43610031fdbd14c6e6134f20b66710503b24784e8cd5b28f981e99ff2baf8a7  ./S/run
+0e0704021710a5b478d50daaf8672ae61a3b98cffeb469933d1f19dd12b27a69  ./System/Network/AROSTCP/db/hosts
+949285100e2f1f0b4beaa110116db4fd1bad94608f15157dfa5d811cdb867798  ./System/Network/AROSTCP/db/interfaces
+e78f46ee9400a4e82b98d7075b5d1ac461445a00937e7092e2753c28e5b432ee  ./certs/ca.pem
+ae56fbb1863c770d7f0bb441f40b62a05d2fddd0a26963ba1c1203e4e5e85fc2  ./certs/other.pem
+bootstrap_rc=0
+host_rc=143

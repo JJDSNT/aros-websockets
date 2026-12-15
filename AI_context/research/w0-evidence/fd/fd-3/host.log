@@ -1,0 +1,42 @@
+result=ok role=client matched=5000 count=5000 size=1024 parallel=1000 elapsed_ms=1754
+Traceback (most recent call last):
+  File "~/aros-websockets-w0-claude/port/tests/peer.py", line 126, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "~/aros-websockets-w0-claude/port/tests/peer.py", line 122, in main
+    return asyncio.run(run(args, websockets))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 194, in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 687, in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+  File "~/aros-websockets-w0-claude/port/tests/peer.py", line 84, in client
+    conns = [await connect(args, websockets) for _ in range(args.parallel)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/aros-websockets-w0-claude/port/tests/peer.py", line 63, in connect
+    return await websockets.connect(args.uri, max_size=None,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/aros-websockets-w0-claude/.work/peer-lib/websockets/asyncio/client.py", line 524, in connect
+    connection = await self.open_tcp_connection()
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "~/aros-websockets-w0-claude/.work/peer-lib/websockets/asyncio/client.py", line 445, in open_tcp_connection
+    _, connection = await loop.create_connection(factory, **kwargs)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 1122, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 1104, in create_connection
+    sock = await self._connect_sock(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/base_events.py", line 1007, in _connect_sock
+    await self.sock_connect(sock, address)
+  File "/usr/lib/python3.12/asyncio/selector_events.py", line 651, in sock_connect
+    return await fut
+           ^^^^^^^^^
+  File "/usr/lib/python3.12/asyncio/selector_events.py", line 691, in _sock_connect_cb
+    raise OSError(err, f'Connect call failed {address}')
+OSError: [Errno 113] Connect call failed ('192.168.166.2', 9603)

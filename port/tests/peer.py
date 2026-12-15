@@ -68,26 +68,31 @@ async def connect(args, websockets):
             await asyncio.sleep(0.5)
 
 
-async def client(args, websockets):
-    ws = await connect(args, websockets)
-    start = time.monotonic()
+async def exchange(ws, args):
     matched = 0
+    for n in range(args.count):
+        data = pattern(n, args.size)
+        await ws.send(data)
+        if await ws.recv() != data:
+            break
+        matched += 1
+    return matched
+
+
+async def client(args, websockets):
+    # --parallel N: N connections, all open before any message is sent
+    conns = [await connect(args, websockets) for _ in range(args.parallel)]
+    start = time.monotonic()
     try:
-        for n in range(args.count):
-            data = pattern(n, args.size)
-            await ws.send(data)
-            echo = await ws.recv()
-            if echo != data:
-                print(f"result=fail role=client matched={matched} "
-                      f"reason=echo-{n}-differs", flush=True)
-                return 1
-            matched += 1
+        matched = await asyncio.gather(*(exchange(ws, args) for ws in conns))
     finally:
-        await ws.close()
-    print(f"result=ok role=client matched={matched} count={args.count} "
-          f"size={args.size} elapsed_ms={(time.monotonic() - start) * 1000:.0f}",
-          flush=True)
-    return 0
+        await asyncio.gather(*(ws.close() for ws in conns))
+    total, want = sum(matched), args.count * args.parallel
+    tag = "" if args.parallel == 1 else f" parallel={args.parallel}"
+    print(f"result={'ok' if total == want else 'fail'} role=client "
+          f"matched={total} count={want} size={args.size}{tag} "
+          f"elapsed_ms={(time.monotonic() - start) * 1000:.0f}", flush=True)
+    return 0 if total == want else 1
 
 
 def main():
@@ -103,6 +108,7 @@ def main():
     c.add_argument("count", type=int)
     c.add_argument("size", type=int)
     c.add_argument("--retry", type=float, default=60)
+    c.add_argument("--parallel", type=int, default=1)
     args = parser.parse_args()
 
     sys.path.insert(0, args.lib)

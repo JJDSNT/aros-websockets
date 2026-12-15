@@ -1,7 +1,8 @@
 /*
  * poll.h - poll() for AROS, implemented over bsdsocket.library WaitSelect().
- * Covers socket descriptors only: posixc file descriptors (pipes, files) are
- * a separate namespace that WaitSelect cannot wait on.
+ * Covers socket descriptors only. posixc files and pipes share the same
+ * system-wide numbering (fd.library), but WaitSelect cannot wait on them.
+ * No limit on descriptor numbers beyond the stack's own.
  */
 #ifndef LWS_AROS_POLL_H
 #define LWS_AROS_POLL_H

@@ -1,0 +1,4 @@
+FD_SETSIZE=64
+sysconf_OPEN_MAX=-1
+dtablesize=64
+posix_file_fd=8 socket_fd=9

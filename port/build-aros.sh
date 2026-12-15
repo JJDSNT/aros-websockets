@@ -31,7 +31,7 @@ done
 
 "$HOME/aros-sdk/tools/disk-check.sh" "$work"
 
-build="$work/build-$target"
+build="${LWS_BUILD_DIR:-$work/build-$target}"   # LWS_BUILD_DIR: variant builds
 compat="$here/aros"
 cflags="-include $compat/include/lws_aros_config.h -I$compat/include \
 -D__CONFIG_ROADSHOW__ -D_GNU_SOURCE=1 -D__BSD_VISIBLE=1 \
@@ -78,6 +78,9 @@ link lws-http-client "$ex/http-client/minimal-http-client/minimal-http-client.c"
 link lws-loopback "$here/tests/lws-loopback.c"
 link lws-cancel "$here/tests/lws-cancel.c"
 link lws-peer "$here/tests/lws-peer.c"
+# descriptor probe: plain bsdsocket, no lws
+"$bin-gcc" -O2 -D__CONFIG_ROADSHOW__ "$here/tests/fd-probe.c" -o "$out/fd-probe" -lnet
+echo "linked $out/fd-probe"
 
 # Same check built natively on Linux, as a control for the test itself
 if [ "${LWS_LINUX_CONTROL:-1}" = 1 ]; then

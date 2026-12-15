@@ -37,7 +37,7 @@ Configuration: static library only, `LWS_WITH_MBEDTLS=ON`, `LWS_WITH_HTTP3=OFF`/
 Out of tree, in `port/aros/`:
 
 - `include/lws_aros_config.h` (forced first include): bsdsocket inline bindings with `__CONFIG_ROADSHOW__`, a `SocketBase` lookup through `__lws_aros_SocketBase()` (as in libssh), and the mbedTLS configuration selection.
-- `include/poll.h`, `src/lws-aros-poll.c`: `poll()` over `WaitSelect()`, sockets only, up to `FD_SETSIZE` (64).
+- `include/poll.h`, `src/lws-aros-poll.c`: `poll()` over `WaitSelect()`, sockets only. The bitmaps are sized to the highest descriptor, because AROS numbers are system-wide (see Descriptors).
 - `src/lws-aros-net.c`: the weak default `SocketBase` lookup, and `if_nametoindex()` through miami.library (as in libssh).
 - `src/lws-aros-mbedtls-net.c`: `mbedtls_net_init()`, the workaround for defect AROS-MBEDTLS-1.
 - `include/mbedtls_aros_config.h`: verbatim copy at `37ec9a91d0` (defect AROS-MBEDTLS-2).
@@ -102,17 +102,65 @@ Configuration change: `LWS_WITH_SYS_ASYNC_DNS=OFF`. lws' own resolver looks for 
 
 Found along the way:
 
-- The first outbound connection after `startnet` took ~7 s. The [capture](w0-evidence/net/tcpdump-first-connect.log) shows AROSTCP probing its own address (`who-has 192.168.166.2 tell 0.0.0.0`, RFC 5227 style) for ~5 s before using it; then SYN, handshake and data are immediate. A second connection in the same boot took 0 ms at the clock's resolution. The cause is the stack, not lws (AROS-NET-7). The checks start with a warm-up connection.
+- The first outbound connection after `startnet` took 7.0 s in every boot. The [captures and source reading](w0-evidence/net/acd/README.md) show the cause. The address is tentative for 3–7 s while AROSTCP runs RFC 5227 conflict detection. `ip_output()` drops the SYN meanwhile. The connection waits for TCP's exponential retransmission (1, 2, 4 s) after the address is ready (AROS-NET-8). `startnet` does not wait for readiness (AROS-NET-9). A second connection in the same boot took 4 ms. The conflict detection itself follows RFC 5227 (AROS-NET-7 refuted). This is not lws. The checks start with a warm-up connection.
 - The first TLS attempt failed with "certificate validity starts in the future". [time.log](w0-evidence/time.log): AROS `time()` was 10,797 s behind host UTC, with the host at UTC−3; `gmtime` equals `localtime` (AROS-TIME-1). The test certificates now start a day back. Real certificates issued within the last few hours fail the same way on any AROS west of UTC.
+
+## Descriptors and concurrency
+
+Question: how many connections one lws service task can hold on AROS, and what limits it. Probe: `port/tests/fd-probe.c` (plain bsdsocket, no lws). Load: `peer.py client --parallel N` opens N WebSocket connections before sending anything, against `lws-peer server`, which reports the peak of simultaneous connections and `AvailMem()`. Logs: [w0-evidence/fd/](w0-evidence/fd/).
+
+| Finding | Evidence |
+|---|---|
+| Files and sockets share **one system-wide numbering** (fd.library). A file opened, then a socket, gave descriptors 8 and 9 | fd-1 `1-info.log` |
+| The AROSTCP table grows on demand: 300 and 4000 UDP sockets in one task (4000 was the probe's own cap), 70 ms for 4000 | fd-1 `2-open300.log`, `3-open4000.log` |
+| `WaitSelect()` handles descriptors past 64 with a larger bitmap (descriptor 78 polled readable) | fd-1 `4-select.log` |
+| **The old shim (`fd_set` of 64) failed outright** when another task held 70 sockets: lws-loopback "Unable to connect", although it had 3 sockets of its own | fd-1 `7-loopback-after-70.log` |
+| `sysconf(_SC_OPEN_MAX)` returns −1 (allowed by POSIX for an indeterminate limit), so lws assumes 2560 | fd-1 `1-info.log`, lws `context.c` |
+
+Port change: `lws-aros-poll.c` sizes the three bitmaps to the highest descriptor asked for. They live on the stack up to 1024 descriptors and in one allocation per call beyond that. Results on the new shim:
+
+| Run | Result |
+|---|---|
+| lws server, 50 / 200 / 500 / 1000 simultaneous connections from the Python peer | ok: 1000 / 2000 / 5000 / 5000 echoes, peak = N |
+| lws-loopback and lws server while another task holds 300 sockets (numbers ≥ 308) | ok |
+| Another task holds 2600 sockets (numbers ≥ 2608), lws defaults | **context creation refused**, cleanly: "Socket fd 2608 is too high (2560)" |
+| Same, with `fd_limit_per_thread = 256` (lws' small lookup scheme) | ok: 50 and 200 simultaneous connections |
+| Linux control, 200 simultaneous connections | ok |
+| Regression after the change: the 4 loopback workloads, cancel 20/20, `run-net.sh` | all pass ([regression-w0end/](w0-evidence/regression-w0end/)) |
+
+Cost: free system memory falls by about **9.3 KiB per open connection** (200: 1.87 MB; 500: 4.64 MB; 1000: 9.28 MB). The figure is system-wide: it includes AROSTCP's socket state and the 1 KiB echo buffers.
+
+Conclusion: the port has no 64-descriptor limit any more. What remains is lws' own fd → wsi table. By default it is indexed by descriptor number and sized from `sysconf` (2560). With system-wide numbering, a busy system can push numbers past it however few connections the program holds. `fd_limit_per_thread` removes the dependence on the number, at the cost of a table walk per lookup. Whether the port should make it the AROS default, or only document it, is a W1 decision. The memory cost of a table indexed up to 65472 (the stack's ceiling) would be 512 KiB per context.
+
+## Feature matrix (cross-build)
+
+Default AROS build (`port/build-aros.sh`): roles H1, H2, WS, RAW, RAW_FILE; client and server; IPv4 and IPv6; mbedTLS client with TLS sessions; HTTP/2; Secure Streams; basic and digest auth; LEJP/JSON-RPC; gencrypto; system state/SMD; the default lws image decoders and LHP. Off by upstream default and so not in it: MQTT, CBOR, JOSE, proxy, SOCKS5, ranges, access log, thread pool. Off by the port: async DNS (resolution through AROSTCP), STUB (no fork), HTTP/3 and QUIC (AROS-MBEDTLS-4).
+
+Feature variant (`LWS_BUILD_DIR=… LWS_EXTRA_CMAKE=…`, [log](w0-evidence/features-build.txt)): `LWS_ROLE_MQTT`, `HTTP_PROXY`, `SOCKS5`, `RANGES`, `ACCESS_LOG`, `THREADPOOL`, `CBOR`, `JOSE`, `SYS_NTPCLIENT`, `PEER_LIMITS`, `SERVER_STATUS` and `STRUCT_JSON` all build with no further patch. The upstream `minimal-mqtt-client` links (2.6 MB). These are cross-build only: MQTT, SSE and HTTP/2 runtime are W2 qualification work. Archive size: 2.24 MB default, 2.66 MB with the variant.
+
+## Shared library audit (input to W3)
+
+The default archive has 27 mutable global symbols, 6.7 KB in all (`x86_64-aros-nm`, types D/d/B/b):
+
+- **Logging** (`logs.c`: `log_cx`, `log_lock`, `spew`, `prev_buf`, dedup counters, `tty`): process-wide in lws. In an Exec library shared by several programs, one program's `lws_set_log_level()` and emitter would apply to every opener. This needs per-opener state or an explicit shared policy.
+- **Allocator hook** `_lws_realloc` (`lws_set_allocator()`): the same applies.
+- **TLS globals**: `mbedtls_client_preload_filepath`, `openssl_SSL_CTX_private_data_index`, `rl` (tls-server).
+- **Scratch buffers** in GIF and SVG decoding (`gif_scratch`, `svg_scratch`) and `tempname_unique` (diskcache): not reentrant across tasks.
+- **Port's own wake table** (`wakes`, `lock`, `lock_ready`): already system-wide by design under a SignalSemaphore. It works unchanged in a shared library.
+- **Read-only data not declared const** (`css_lextable`, `css_propconst_lextable`, `system_state_names`, `default_backoff_table`, `event_loop_ops_poll`, `lws_system_protocol_stdin`): harmless when shared.
+
+Per-task bsdsocket base and errno: the port already reaches `SocketBase` only through `__lws_aros_SocketBase()`. A shared library can implement this per task, as AROS libraries do with per-opener bases. `libnet`'s autoinit is per program and does not apply there.
 
 ## Not yet verified (open W0/W1 items)
 
 - TLS server: impossible with the SDK mbedTLS configuration (AROS-MBEDTLS-3). TLS client resumption, client certificates and large transfers are not exercised.
 - Autobahn conformance suite: not run. The checks above are echo interoperability, not RFC 6455 conformance.
-- Not covered by the tests: socket I/O from several tasks, abnormal task exit, and more than 64 descriptors (AROS-CRT-2). Cross-thread cancel is covered above.
+- Not covered by the tests: socket I/O from several tasks and abnormal task exit. Cross-thread cancel and >64 descriptors are covered above.
 - `getifaddrs` (builtin, SIOCGIFCONF) fails with errno 12 (AROS-NET-3) and needs investigation. Resolution through `getaddrinfo` blocks the service loop; non-blocking resolution would need an AROS async-DNS source.
 - m68k and the native Exec shared library (W3) are not started. Per-task bases and errno need a design there, as `libnet` autoinit is per program.
 - Not built: spawn/CGI (no fork), HTTP/3/QUIC.
+- lws' descriptor ceiling (2560 by default, see Descriptors) is lifted only with `fd_limit_per_thread`.
+- m68k: no qualified m68k pair or image exists in `~/aros-sdk`. The m68k cross-build is therefore not done, and stays an explicit blocker until one is created.
 
 ## Limitations recorded
 

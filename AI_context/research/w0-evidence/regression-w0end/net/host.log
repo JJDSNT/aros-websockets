@@ -1,0 +1,11 @@
+listening port=9402 tls=1
+listening port=9405 tls=1
+listening port=9401 tls=0
+listening port=9400 tls=0
+listening port=9403 tls=1
+result=ok role=server connections=1 echoed=1
+result=ok role=server connections=1 echoed=200
+result=ok role=server connections=1 echoed=200
+result=ok role=client matched=200 count=200 size=4096 elapsed_ms=227
+result=fail role=server reason=timeout connections=0 echoed=0
+result=fail role=server reason=timeout connections=0 echoed=0

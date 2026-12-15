@@ -8,17 +8,29 @@
  *     COUNT patterned binary messages of SIZE bytes, one in flight, and check
  *     every echo.
  *   lws-peer server PORT COUNT
- *     Echo binary messages on 0.0.0.0:PORT until one connection has echoed
- *     COUNT messages and closed.
+ *     Echo binary messages on 0.0.0.0:PORT, any number of connections at
+ *     once, until COUNT messages in all have been echoed and a connection
+ *     has closed. Reports the peak of simultaneous connections and, on AROS,
+ *     the free memory before and at the peak.
  *
- * Prints one result= line; exits 0 only on success. 60 s deadline.
+ * Environment: LWS_PEER_LOG (lws log level), LWS_PEER_FDLIMIT (set
+ * fd_limit_per_thread: lws' small lookup scheme, no ceiling on descriptor
+ * numbers). Prints one result= line; exits 0 only on success. 60 s deadline.
  */
 #include <libwebsockets.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#if defined(__AROS__)
+#include <proto/exec.h>
+#define FREE_MEM() ((long long)AvailMem(MEMF_ANY))
+#else
+#define FREE_MEM() (-1LL)
+#endif
 
 static int count, size, sent, matched, failed, done, established, echoed;
+static int live, peak;
+static long long mem_start, mem_peak;
 static unsigned char *msg, *rx;
 static size_t rx_len;
 
@@ -118,6 +130,10 @@ cb_server(struct lws *wsi, enum lws_callback_reasons reason, void *user,
 	switch (reason) {
 	case LWS_CALLBACK_ESTABLISHED:
 		established++;
+		if (++live > peak) {
+			peak = live;
+			mem_peak = FREE_MEM();
+		}
 		break;
 	case LWS_CALLBACK_RECEIVE:
 		if (pss->pending)
@@ -144,6 +160,7 @@ cb_server(struct lws *wsi, enum lws_callback_reasons reason, void *user,
 		echoed++;
 		break;
 	case LWS_CALLBACK_CLOSED:
+		live--;
 		free(pss->buf);
 		pss->buf = NULL;
 		if (echoed >= count)
@@ -196,6 +213,9 @@ main(int argc, const char **argv)
 			  emit_stdout);
 
 	memset(&info, 0, sizeof info);
+	/* LWS_PEER_FDLIMIT=N: lws' small lookup scheme, fd_limit_per_thread N */
+	if (getenv("LWS_PEER_FDLIMIT"))
+		info.fd_limit_per_thread = (unsigned int)atoi(getenv("LWS_PEER_FDLIMIT"));
 	if (client) {
 		count = atoi(argv[5]);
 		size = atoi(argv[6]);
@@ -251,6 +271,7 @@ main(int argc, const char **argv)
 		printf("listening port=%d\n", info.port);
 	fflush(stdout);
 
+	mem_start = FREE_MEM();
 	start = lws_now_usecs();
 	deadline = start + 60 * LWS_US_PER_SEC;
 	while (!done && lws_now_usecs() < deadline)
@@ -267,9 +288,11 @@ main(int argc, const char **argv)
 	} else {
 		ok = !failed && echoed >= count;
 		printf("result=%s role=server connections=%d echoed=%d "
-		       "count=%d elapsed_ms=%lld\n", ok ? "ok" : "fail",
+		       "count=%d elapsed_ms=%lld peak=%d mem_start=%lld "
+		       "mem_peak=%lld\n", ok ? "ok" : "fail",
 		       established, echoed, count,
-		       (long long)((lws_now_usecs() - start) / 1000));
+		       (long long)((lws_now_usecs() - start) / 1000), peak,
+		       mem_start, mem_peak);
 	}
 
 	lws_context_destroy(context);

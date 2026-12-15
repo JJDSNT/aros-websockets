@@ -1,0 +1,78 @@
+tcpdump: verbose output suppressed, use -v[v]... for full protocol decode
+listening on aros0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+1797333863.994993 4e:6c:b2:e8:33:f8 > 33:33:ff:e8:33:f8, ethertype IPv6 (0x86dd), length 86: fe80::4c6c:b2ff:fee8:33f8 > ff02::1:ffe8:33f8: HBH ICMP6, multicast listener reportmax resp delay: 0 addr: ff02::1:ffe8:33f8, length 24
+1797333864.003669 a2:76:e5:9b:e9:ef > 33:33:00:00:00:16, ethertype IPv6 (0x86dd), length 90: :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28
+1797333864.355650 a2:76:e5:9b:e9:ef > 33:33:ff:9b:e9:ef, ethertype IPv6 (0x86dd), length 86: :: > ff02::1:ff9b:e9ef: ICMP6, neighbor solicitation, who has fe80::a076:e5ff:fe9b:e9ef, length 32
+1797333864.570660 4e:6c:b2:e8:33:f8 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 86: Request who-has 192.168.166.2 tell 0.0.0.0, length 72
+1797333864.901682 a2:76:e5:9b:e9:ef > 33:33:00:00:00:16, ethertype IPv6 (0x86dd), length 90: :: > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28
+1797333864.923839 4e:6c:b2:e8:33:f8 > 33:33:ff:e8:33:f8, ethertype IPv6 (0x86dd), length 78: :: > ff02::1:ffe8:33f8: ICMP6, neighbor solicitation, who has fe80::4c6c:b2ff:fee8:33f8, length 24
+1797333865.380115 a2:76:e5:9b:e9:ef > 33:33:00:00:00:16, ethertype IPv6 (0x86dd), length 90: fe80::a076:e5ff:fe9b:e9ef > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28
+1797333865.380153 a2:76:e5:9b:e9:ef > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::a076:e5ff:fe9b:e9ef > ff02::2: ICMP6, router solicitation, length 16
+1797333865.892275 a2:76:e5:9b:e9:ef > 33:33:00:00:00:16, ethertype IPv6 (0x86dd), length 90: fe80::a076:e5ff:fe9b:e9ef > ff02::16: HBH ICMP6, multicast listener report v2, 1 group record(s), length 28
+1797333865.925321 4e:6c:b2:e8:33:f8 > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::4c6c:b2ff:fee8:33f8 > ff02::2: ICMP6, router solicitation, length 16
+1797333865.925466 4e:6c:b2:e8:33:f8 > 33:33:00:00:00:fb, ethertype IPv6 (0x86dd), length 86: fe80::4c6c:b2ff:fee8:33f8 > ff02::fb: HBH ICMP6, multicast listener reportmax resp delay: 0 addr: ff02::fb, length 24
+1797333865.925516 4e:6c:b2:e8:33:f8 > 33:33:00:00:00:fb, ethertype IPv6 (0x86dd), length 134: fe80::4c6c:b2ff:fee8:33f8.5353 > ff02::fb.5353: 0 [1n] ANY (QU)? arosbox.local. (72)
+1797333866.205497 4e:6c:b2:e8:33:f8 > 33:33:00:00:00:fb, ethertype IPv6 (0x86dd), length 134: fe80::4c6c:b2ff:fee8:33f8.5353 > ff02::fb.5353: 0 [1n] ANY (QM)? arosbox.local. (72)
+1797333866.460478 4e:6c:b2:e8:33:f8 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 86: Request who-has 192.168.166.2 tell 0.0.0.0, length 72
+1797333866.485894 4e:6c:b2:e8:33:f8 > 33:33:00:00:00:fb, ethertype IPv6 (0x86dd), length 134: fe80::4c6c:b2ff:fee8:33f8.5353 > ff02::fb.5353: 0 [1n] ANY (QM)? arosbox.local. (72)
+1797333866.770567 4e:6c:b2:e8:33:f8 > 33:33:00:00:00:fb, ethertype IPv6 (0x86dd), length 115: fe80::4c6c:b2ff:fee8:33f8.5353 > ff02::fb.5353: 0*- [0q] 1/0/0 (Cache flush) AAAA fe80::4c6c:b2ff:fee8:33f8 (53)
+1797333867.775759 4e:6c:b2:e8:33:f8 > 33:33:00:00:00:fb, ethertype IPv6 (0x86dd), length 115: fe80::4c6c:b2ff:fee8:33f8.5353 > ff02::fb.5353: 0*- [0q] 1/0/0 (Cache flush) AAAA fe80::4c6c:b2ff:fee8:33f8 (53)
+1797333868.395773 4e:6c:b2:e8:33:f8 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 86: Request who-has 192.168.166.2 tell 0.0.0.0, length 72
+1797333869.092119 a2:76:e5:9b:e9:ef > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::a076:e5ff:fe9b:e9ef > ff02::2: ICMP6, router solicitation, length 16
+1797333870.510640 4e:6c:b2:e8:33:f8 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 86: Request who-has 192.168.166.2 tell 192.168.166.2, length 72
+1797333870.510869 4e:6c:b2:e8:33:f8 > 01:00:5e:00:00:fb, ethertype IPv4 (0x0800), length 46: 192.168.166.2 > 224.0.0.251: igmp v2 report 224.0.0.251
+1797333870.511012 4e:6c:b2:e8:33:f8 > 01:00:5e:00:00:fb, ethertype IPv4 (0x0800), length 143: 192.168.166.2.5353 > 224.0.0.251.5353: 0 [2n] ANY (QU)? arosbox.local. (101)
+1797333870.790695 4e:6c:b2:e8:33:f8 > 01:00:5e:00:00:fb, ethertype IPv4 (0x0800), length 143: 192.168.166.2.5353 > 224.0.0.251.5353: 0 [2n] ANY (QM)? arosbox.local. (101)
+1797333871.075716 4e:6c:b2:e8:33:f8 > 01:00:5e:00:00:fb, ethertype IPv4 (0x0800), length 143: 192.168.166.2.5353 > 224.0.0.251.5353: 0 [2n] ANY (QM)? arosbox.local. (101)
+1797333871.355956 4e:6c:b2:e8:33:f8 > 01:00:5e:00:00:fb, ethertype IPv4 (0x0800), length 124: 192.168.166.2.5353 > 224.0.0.251.5353: 0*- [0q] 2/0/0 (Cache flush) A 192.168.166.2, (Cache flush) AAAA fe80::4c6c:b2ff:fee8:33f8 (82)
+1797333871.945320 4e:6c:b2:e8:33:f8 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 86: Request who-has 192.168.166.1 tell 192.168.166.2, length 72
+1797333871.945337 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype ARP (0x0806), length 42: Reply 192.168.166.1 is-at a2:76:e5:9b:e9:ef, length 28
+1797333871.945402 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 78: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [S], seq 3524777239, win 65535, options [mss 1460,nop,wscale 4,nop,nop,sackOK,nop,nop,TS val 2184919228 ecr 0], length 0
+1797333871.945427 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 74: 192.168.166.1.9601 > 192.168.166.2.56187: Flags [S.], seq 3420148812, ack 3524777240, win 65160, options [mss 1460,sackOK,TS val 2102535283 ecr 2184919228,nop,wscale 10], length 0
+1797333871.945491 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [.], ack 1, win 8235, options [nop,nop,TS val 2184919228 ecr 2102535283], length 0
+1797333871.945712 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 283: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [P.], seq 1:218, ack 1, win 8235, options [nop,nop,TS val 2184919228 ecr 2102535283], length 217
+1797333871.945722 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 66: 192.168.166.1.9601 > 192.168.166.2.56187: Flags [.], ack 218, win 64, options [nop,nop,TS val 2102535284 ecr 2184919228], length 0
+1797333871.946633 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 269: 192.168.166.1.9601 > 192.168.166.2.56187: Flags [P.], seq 1:204, ack 218, win 64, options [nop,nop,TS val 2102535285 ecr 2184919228], length 203
+1797333871.946918 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 136: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [P.], seq 218:288, ack 204, win 8235, options [nop,nop,TS val 2184919228 ecr 2102535285], length 70
+1797333871.947171 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 132: 192.168.166.1.9601 > 192.168.166.2.56187: Flags [P.], seq 204:270, ack 288, win 64, options [nop,nop,TS val 2102535285 ecr 2184919228], length 66
+1797333871.947310 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [.], ack 270, win 8231, options [nop,nop,TS val 2184919228 ecr 2102535285], length 0
+1797333871.947394 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 136: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [P.], seq 288:358, ack 270, win 8235, options [nop,nop,TS val 2184919228 ecr 2102535285], length 70
+1797333871.947700 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 132: 192.168.166.1.9601 > 192.168.166.2.56187: Flags [P.], seq 270:336, ack 358, win 64, options [nop,nop,TS val 2102535286 ecr 2184919228], length 66
+1797333871.947811 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [.], ack 336, win 8231, options [nop,nop,TS val 2184919228 ecr 2102535286], length 0
+1797333871.947891 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 136: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [P.], seq 358:428, ack 336, win 8235, options [nop,nop,TS val 2184919228 ecr 2102535286], length 70
+1797333871.948089 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 132: 192.168.166.1.9601 > 192.168.166.2.56187: Flags [P.], seq 336:402, ack 428, win 64, options [nop,nop,TS val 2102535286 ecr 2184919228], length 66
+1797333871.948270 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [.], ack 402, win 8231, options [nop,nop,TS val 2184919228 ecr 2102535286], length 0
+1797333871.948433 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [F.], seq 428, ack 402, win 8235, options [nop,nop,TS val 2184919228 ecr 2102535286], length 0
+1797333871.948603 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 66: 192.168.166.1.9601 > 192.168.166.2.56187: Flags [F.], seq 402, ack 429, win 64, options [nop,nop,TS val 2102535287 ecr 2184919228], length 0
+1797333871.948672 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.56187 > 192.168.166.1.9601: Flags [.], ack 403, win 8235, options [nop,nop,TS val 2184919228 ecr 2102535287], length 0
+1797333872.380999 4e:6c:b2:e8:33:f8 > 01:00:5e:00:00:fb, ethertype IPv4 (0x0800), length 124: 192.168.166.2.5353 > 224.0.0.251.5353: 0*- [0q] 2/0/0 (Cache flush) A 192.168.166.2, (Cache flush) AAAA fe80::4c6c:b2ff:fee8:33f8 (82)
+1797333872.545728 4e:6c:b2:e8:33:f8 > 01:00:5e:00:00:fb, ethertype IPv4 (0x0800), length 46: 192.168.166.2 > 224.0.0.251: igmp v2 report 224.0.0.251
+1797333872.595776 4e:6c:b2:e8:33:f8 > ff:ff:ff:ff:ff:ff, ethertype ARP (0x0806), length 86: Request who-has 192.168.166.2 tell 192.168.166.2, length 72
+1797333874.935337 4e:6c:b2:e8:33:f8 > 33:33:ff:e8:33:f8, ethertype IPv6 (0x86dd), length 86: fe80::4c6c:b2ff:fee8:33f8 > ff02::1:ffe8:33f8: HBH ICMP6, multicast listener reportmax resp delay: 0 addr: ff02::1:ffe8:33f8, length 24
+1797333875.619549 a2:76:e5:9b:e9:ef > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::a076:e5ff:fe9b:e9ef > ff02::2: ICMP6, router solicitation, length 16
+1797333875.774794 4e:6c:b2:e8:33:f8 > 33:33:00:00:00:fb, ethertype IPv6 (0x86dd), length 86: fe80::4c6c:b2ff:fee8:33f8 > ff02::fb: HBH ICMP6, multicast listener reportmax resp delay: 0 addr: ff02::fb, length 24
+1797333876.387182 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype ARP (0x0806), length 42: Request who-has 192.168.166.2 tell 192.168.166.1, length 28
+1797333876.387406 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype ARP (0x0806), length 42: Reply 192.168.166.2 is-at 4e:6c:b2:e8:33:f8, length 28
+1797333889.955096 a2:76:e5:9b:e9:ef > 33:33:00:00:00:02, ethertype IPv6 (0x86dd), length 70: fe80::a076:e5ff:fe9b:e9ef > ff02::2: ICMP6, router solicitation, length 16
+1797333891.322726 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 78: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [S], seq 1465703253, win 65535, options [mss 1460,nop,wscale 4,nop,nop,sackOK,nop,nop,TS val 3759275640 ecr 0], length 0
+1797333891.322748 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 74: 192.168.166.1.9602 > 192.168.166.2.53288: Flags [S.], seq 2849466897, ack 1465703254, win 65160, options [mss 1460,sackOK,TS val 312573292 ecr 3759275640,nop,wscale 10], length 0
+1797333891.322885 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [.], ack 1, win 8235, options [nop,nop,TS val 3759275640 ecr 312573292], length 0
+1797333891.323006 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 283: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [P.], seq 1:218, ack 1, win 8235, options [nop,nop,TS val 3759275640 ecr 312573292], length 217
+1797333891.323012 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 66: 192.168.166.1.9602 > 192.168.166.2.53288: Flags [.], ack 218, win 64, options [nop,nop,TS val 312573292 ecr 3759275640], length 0
+1797333891.323813 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 269: 192.168.166.1.9602 > 192.168.166.2.53288: Flags [P.], seq 1:204, ack 218, win 64, options [nop,nop,TS val 312573293 ecr 3759275640], length 203
+1797333891.324029 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 136: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [P.], seq 218:288, ack 204, win 8235, options [nop,nop,TS val 3759275640 ecr 312573293], length 70
+1797333891.324269 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 132: 192.168.166.1.9602 > 192.168.166.2.53288: Flags [P.], seq 204:270, ack 288, win 64, options [nop,nop,TS val 312573294 ecr 3759275640], length 66
+1797333891.324442 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [.], ack 270, win 8231, options [nop,nop,TS val 3759275640 ecr 312573294], length 0
+1797333891.324523 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 136: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [P.], seq 288:358, ack 270, win 8235, options [nop,nop,TS val 3759275640 ecr 312573294], length 70
+1797333891.324758 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 132: 192.168.166.1.9602 > 192.168.166.2.53288: Flags [P.], seq 270:336, ack 358, win 64, options [nop,nop,TS val 312573294 ecr 3759275640], length 66
+1797333891.324894 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [.], ack 336, win 8231, options [nop,nop,TS val 3759275645 ecr 312573294], length 0
+1797333891.324976 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 136: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [P.], seq 358:428, ack 336, win 8235, options [nop,nop,TS val 3759275645 ecr 312573294], length 70
+1797333891.325175 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 132: 192.168.166.1.9602 > 192.168.166.2.53288: Flags [P.], seq 336:402, ack 428, win 64, options [nop,nop,TS val 312573295 ecr 3759275645], length 66
+1797333891.325329 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [.], ack 402, win 8231, options [nop,nop,TS val 3759275645 ecr 312573295], length 0
+1797333891.325468 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [F.], seq 428, ack 402, win 8235, options [nop,nop,TS val 3759275645 ecr 312573295], length 0
+1797333891.325632 a2:76:e5:9b:e9:ef > 4e:6c:b2:e8:33:f8, ethertype IPv4 (0x0800), length 66: 192.168.166.1.9602 > 192.168.166.2.53288: Flags [F.], seq 402, ack 429, win 64, options [nop,nop,TS val 312573295 ecr 3759275645], length 0
+1797333891.325690 4e:6c:b2:e8:33:f8 > a2:76:e5:9b:e9:ef, ethertype IPv4 (0x0800), length 66: 192.168.166.2.53288 > 192.168.166.1.9602: Flags [.], ack 403, win 8235, options [nop,nop,TS val 3759275645 ecr 312573295], length 0
+
+72 packets captured
+72 packets received by filter
+0 packets dropped by kernel
