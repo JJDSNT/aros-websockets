@@ -1,0 +1,4 @@
+[2026/12/15 07:47:59:9350] W: lws_async_dns_init: no valid dns server, retry
+[2026/12/15 07:47:59:9550] E: lws_interface_to_sa: unable to getifaddrs: errno 12
+[2026/12/15 07:47:59:9799] W: lws_async_dns_init: no valid dns server, retry
+result=ok established=1 sent=2000 matched=2000 count=2000 size=16 elapsed_ms=554

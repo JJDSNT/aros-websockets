@@ -1,0 +1,85 @@
+# W0 evidence — libwebsockets port preparation (2026-12-15)
+
+Gate: [ISSUE-0001](../issues/ISSUE-0001.md). Branch `w0-lws-port`. Hosted x86_64 only. Cross-build and runtime evidence are kept apart below.
+
+## Existing AROS work
+
+| Where | Searched | Result |
+|---|---|---|
+| AROS main, `ac8f8469ba` (local tree) and the hosted pair's SDK | file names, linklibs, headers | No libwebsockets or other WebSocket library. Usable dependencies are mbedTLS 3.6.7 linklibs (`workbench/libs/mbedtls`), libpthread, posixc, `libnet` (bsdsocket autoinit), and libssh 0.12.2, a port whose `config.h` and SocketBase handling follow the same pattern used here |
+| `aros-development-team/contrib`, `aros-development-team/ports` (GitHub trees, 2026-12-15) | paths matching websocket, lws, curl, ssl, mbed | No libwebsockets. contrib has curl 8.21.0 and OpenSSL 4.0.1 ports. They are outside the SDK and are not used here |
+
+The earlier inventory (Aminet, OS4Depot, MorphOS, 2026-12-06) also found no native WebSocket library with an AROS ABI. Its Wslay track is superseded.
+
+## Pinned sources
+
+| Component | Pin | License |
+|---|---|---|
+| libwebsockets | [v5.1.0](https://github.com/warmcat/libwebsockets/tree/5f39aa483715b813f4d85a692fcb361b5d8d0c1b) `5f39aa483715b813f4d85a692fcb361b5d8d0c1b`, the latest release (2026-10-30). `v5.1-stable` was at `ded49e2f` | MIT. `lib/tls/mbedtls/wrapper` and `mbedtls-extensions.c` are Apache 2.0, built only with mbedTLS. Other retained BSD, zlib and OFL notices are listed in upstream `LICENSE` |
+| mbedTLS | 3.6.7, the SDK archives of the pair | Apache 2.0 or GPL 2.0+ (upstream dual license) |
+| Toolchain and SDK | pair `hosted-x86_64/2026-12-12-37ec9a91d0-image` (AROS `37ec9a91d0`, GCC 10.5.0) | — |
+
+## Build (cross)
+
+Reproduce with `port/build-aros.sh`. It clones the pin, verifies the hash, applies `port/patches/*.patch`, configures with `port/cmake/aros-x86_64.cmake`, builds, adds the compat objects to the archive and links the examples. It also builds the same test natively on Linux as a control.
+
+Configuration: static library only, `LWS_WITH_MBEDTLS=ON`, `LWS_WITH_HTTP3=OFF`/`LWS_ROLE_QUIC=OFF` (see limitations), `LWS_WITH_STUB=OFF` (it implies spawn), `UNIX=ON` (the upstream unix platform and its warning set) and `LWS_HAVE_STRERROR=1`, because the forced header makes the probe give a false negative. Probes link executables (`CMAKE_TRY_COMPILE_TARGET_TYPE EXECUTABLE`), because compile-only probes reported absent functions as present. The banner reports `NET CLI SRV H1 H2 WS SS-JSON-POL ConMon ASYNC_DNS IPV6-on`.
+
+| Result | Value |
+|---|---|
+| `libwebsockets.a` (static, includes the compat objects) | 2,315,776 bytes, sha256 `bb447fb5…c1c1` |
+| Warnings (`-Werror` kept, only the conversion classes demoted) | 27: 14 `-Wsign-conversion`, 11 `-Wconversion`, 1 `-Wmissing-field-initializers` (AROS pthread static initializer), 1 deprecated |
+| Linked without unresolved symbols | upstream `minimal-ws-server-echo`, `minimal-ws-client-echo`, `minimal-http-client`, and `port/tests/lws-loopback.c` |
+| `lws-loopback` size | text 1,305,304, data 206,856, bss 33,420 bytes. This includes mbedTLS and is a stripped-down static program, not a measurement of the library cost |
+
+### Port changes
+
+Out of tree, in `port/aros/`:
+
+- `include/lws_aros_config.h` (forced first include): bsdsocket inline bindings with `__CONFIG_ROADSHOW__`, a `SocketBase` lookup through `__lws_aros_SocketBase()` (as in libssh), and the mbedTLS configuration selection.
+- `include/poll.h`, `src/lws-aros-poll.c`: `poll()` over `WaitSelect()`, sockets only, up to `FD_SETSIZE` (64).
+- `src/lws-aros-net.c`: the weak default `SocketBase` lookup, and `if_nametoindex()` through miami.library (as in libssh).
+- `src/lws-aros-mbedtls-net.c`: `mbedtls_net_init()`, the workaround for defect AROS-MBEDTLS-1.
+- `include/mbedtls_aros_config.h`: verbatim copy at `37ec9a91d0` (defect AROS-MBEDTLS-2).
+
+Upstream patch `port/patches/0001-aros-unix-platform.patch`: 11 files, +143/−6, sha256 `a0d8879d…9f81`.
+
+- AROS-specific, guarded by `__AROS__`: no `sys/mman.h`; `syslog.h`; `CloseSocket()` for sockets; no `SO_PRIORITY`; no supplementary groups; `ETHER_ADDR_LEN`; netinet includes in the public header; `getentropy()` in place of `/dev/urandom`, with context creation failing closed when entropy.resource cannot deliver.
+- Generic, candidates for upstream: `IFF_RUNNING` from `IFF_DRV_RUNNING`; the builtin getifaddrs header in sysinfo; mbedTLS optional features guarded by mbedTLS's own macros (`MBEDTLS_SSL_ALPN`, `MBEDTLS_CIPHER_MODE_CFB`); certificate and key file loading through lws' `alloc_file()` when `MBEDTLS_FS_IO` is absent.
+
+Link order: `-lwebsockets -lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread`. `libnet` autoinit opens bsdsocket.library and registers the program's errno, which non-blocking connect/EAGAIN handling depends on.
+
+## Runtime (hosted x86_64)
+
+`port/run-aros.sh` composes the guest as an overlay: the pair's `guest/` and an inputs layer are read-only lower layers, and the run writes to its own upper layer in a private user and mount namespace, never to a copy of the image (POLICY section 6). It boots `AROSBootstrap` under `xvfb-run`, starts AROSTCP and runs the commands.
+
+`lws-loopback` runs one context and one service loop. A ws server vhost on 127.0.0.1 echoes, and a client on the same context sends patterned binary messages, one in flight, verifying each echo byte by byte after reassembly. Logs and the lower-layer manifest are in [w0-evidence/](w0-evidence/).
+
+| Workload | AROS hosted | Linux control (same source, lws without TLS) |
+|---|---|---|
+| 100 × 1 KiB | ok, 30 ms | ok, 4 ms |
+| 1000 × 1 KiB | ok, 285 ms | ok, 35 ms |
+| 50 × 64 KiB (64-bit extended length, fragmented delivery) | ok, 149 ms | ok, 39 ms |
+| 2000 × 16 B | ok, 554 ms | ok, 60 ms |
+
+The guest shut down cleanly (`bootstrap_rc=0`). The times are a single sample each, measured inside one process over loopback. They are not a performance claim.
+
+Runtime problems found and fixed along the way:
+
+1. `/dev/urandom` missing: context creation failed. Now `getentropy()`.
+2. A bus fault in `lws_server_get_canonical_hostname`. `SocketBase` was never opened, because the program had pulled the unopened definition from `libmbedtls.a`. Now `libnet` autoinit, plus the `mbedtls_net_init()` workaround.
+
+## Not yet verified (open W0/W1 items)
+
+- No TLS run. The mbedTLS client path is built but not exercised, and a TLS server is impossible with the SDK configuration (AROS-MBEDTLS-3).
+- No independent peer. The client and server are the same library in the same process. The next step is a host peer over TAP (needs a TAP entry in the registry) or a second guest program.
+- Not covered by the test: concurrency across tasks, abnormal task exit, `lws_cancel_service()` from another task (the unix pipe is a posixc descriptor that `WaitSelect` cannot wait on), and more than 64 descriptors.
+- Async DNS finds no servers, because it reads Unix resolver configuration. It needs an AROS source (AROSTCP's db or `ENV:`). `getifaddrs` (builtin, SIOCGIFCONF) fails with errno 12 and needs investigation.
+- `time_t` is 32-bit on AROS x86_64 (seen in the conversion warnings), a 2038 limit for certificate validity and timers.
+- m68k and the native Exec shared library (W3) are not started. Per-task bases and errno need a design there, as `libnet` autoinit is per program.
+- Not built: spawn/CGI (no fork), HTTP/3/QUIC.
+
+## Limitations recorded
+
+- HTTP/3/QUIC needs warmcat's patched mbedTLS (QUIC transport API). The CMake configuration refuses upstream mbedTLS (AROS-MBEDTLS-4).
+- AROS mbedTLS defects AROS-MBEDTLS-1…3 are in the [roadmap](../../docs/roadmap.md#known-aros-defects-to-fix-later).

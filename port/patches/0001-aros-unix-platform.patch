@@ -1,0 +1,335 @@
+diff --git a/include/libwebsockets.h b/include/libwebsockets.h
+index cd2134f..fa51bd0 100644
+--- a/include/libwebsockets.h
++++ b/include/libwebsockets.h
+@@ -48,7 +48,7 @@ extern "C" {
+ #if defined(LWS_HAVE_NET_IF_ETHER_H)
+ #include <net/if_ether.h>
+ #endif
+-#if (defined(_WIN32) || defined(__QNX__)) && !defined(ETHER_ADDR_LEN)
++#if (defined(_WIN32) || defined(__QNX__) || defined(__AROS__)) && !defined(ETHER_ADDR_LEN)
+ #define ETHER_ADDR_LEN 6
+ #endif
+ #if defined (__sun)
+@@ -249,7 +249,7 @@ typedef char lws_mutex_t;
+ #include <sys/capability.h>
+ #endif
+ 
+-#if defined(__NetBSD__) || defined(__FreeBSD__) || defined(__QNX__) || defined(__OpenBSD__) || defined(__NuttX__)
++#if defined(__NetBSD__) || defined(__FreeBSD__) || defined(__QNX__) || defined(__OpenBSD__) || defined(__NuttX__) || defined(__AROS__)
+ #include <sys/socket.h>
+ #include <netinet/in.h>
+ #endif
+diff --git a/lib/plat/unix/private-lib-plat-unix.h b/lib/plat/unix/private-lib-plat-unix.h
+index d8ca3a2..312ba0b 100644
+--- a/lib/plat/unix/private-lib-plat-unix.h
++++ b/lib/plat/unix/private-lib-plat-unix.h
+@@ -45,7 +45,9 @@
+ #include <sys/resource.h>
+ #include <sys/stat.h>
+ #include <sys/time.h>
++#if !defined(__AROS__)
+ #include <sys/mman.h>
++#endif
+ #include <sys/un.h>
+ #if defined(LWS_HAVE_EVENTFD)
+ #include <sys/eventfd.h>
+@@ -124,7 +126,7 @@
+ 
+ #endif
+ 
+-#if defined (__sun) || defined(__HAIKU__) || defined(__QNX__) || defined(__ANDROID__) || defined(__NuttX__)
++#if defined (__sun) || defined(__HAIKU__) || defined(__QNX__) || defined(__ANDROID__) || defined(__NuttX__) || defined(__AROS__)
+ #include <syslog.h>
+ 
+ #if defined(__ANDROID__)
+@@ -197,7 +199,12 @@ delete_from_fd(const struct lws_context *context, int fd);
+ #endif
+ #endif
+ 
++#if defined(__AROS__)
++/* bsdsocket.library descriptors are not posixc file descriptors */
++#define compatible_close(x) CloseSocket(x)
++#else
+ #define compatible_close(x) close(x)
++#endif
+ #define compatible_file_close(fd) close(fd)
+ #define lws_plat_socket_offset() (0)
+ 
+diff --git a/lib/plat/unix/unix-caps.c b/lib/plat/unix/unix-caps.c
+index 544c870..ed1b312 100644
+--- a/lib/plat/unix/unix-caps.c
++++ b/lib/plat/unix/unix-caps.c
+@@ -511,6 +511,7 @@ lws_plat_drop_app_privileges(struct lws_context *context, int actually_drop)
+ 		 * survive the drop.
+ 		 */
+ 
++#if !defined(__AROS__)	/* AROS has no supplementary groups */
+ 		if (have_user) {
+ 			if (initgroups(lu.p->pw_name,
+ #if defined(__APPLE__)
+@@ -527,6 +528,7 @@ lws_plat_drop_app_privileges(struct lws_context *context, int actually_drop)
+ 					    strerror(LWS_ERRNO));
+ 				goto bail;
+ 			}
++#endif
+ 
+ 		if (setgid(gid)) {
+ 			lwsl_cx_err(context, "setgid: %s failed",
+diff --git a/lib/plat/unix/unix-init.c b/lib/plat/unix/unix-init.c
+index c9516fe..4281fd7 100644
+--- a/lib/plat/unix/unix-init.c
++++ b/lib/plat/unix/unix-init.c
+@@ -206,6 +206,24 @@ lws_plat_init(struct lws_context *context,
+ 	lwsl_cx_info(context, " mem: platform fd map: %5lu B",
+ 		    (unsigned long)(sizeof(struct lws *) * context->max_fds));
+ #endif
++#if defined(__AROS__)
++	/*
++	 * No random device: lws_plat_get_random() uses getentropy(), backed by
++	 * entropy.resource.  Fail context creation now if it can't deliver.
++	 */
++	{
++		uint8_t probe;
++
++		context->fd_random = LWS_INVALID_FILE;
++		if (getentropy(&probe, 1)) {
++			lwsl_err("getentropy() unavailable, errno %d\n", errno);
++			return 1;
++		}
++		lws_explicit_bzero(&probe, 1);
++	}
++	(void)fd;
++	if (0) {
++#else
+ #if defined(LWS_WITH_FILE_OPS)
+ 	fd = lws_open(SYSTEM_RANDOM_FILEPATH, O_RDONLY);
+ #else
+@@ -213,6 +231,7 @@ lws_plat_init(struct lws_context *context,
+ #endif
+ 	context->fd_random = fd;
+ 	if (context->fd_random < 0) {
++#endif
+ 		lwsl_err("Unable to open random device %s %d, errno %d\n",
+ 			 SYSTEM_RANDOM_FILEPATH, context->fd_random, errno);
+ 		return 1;
+@@ -305,8 +324,10 @@ lws_plat_context_late_destroy(struct lws_context *context)
+ 	if (context->lws_lookup_slots)
+ 		lws_free_set_NULL(context->lws_lookup_slots);
+ #endif
++#if !defined(__AROS__)
+ 	if (!context->fd_random)
+ 		lwsl_err("ZERO RANDOM FD\n");
++#endif
+ 	if (context->fd_random != LWS_INVALID_FILE)
+ 		close(context->fd_random);
+ 
+diff --git a/lib/plat/unix/unix-misc.c b/lib/plat/unix/unix-misc.c
+index 08ae26e..145d3d1 100644
+--- a/lib/plat/unix/unix-misc.c
++++ b/lib/plat/unix/unix-misc.c
+@@ -77,6 +77,22 @@ lws_plat_get_random(struct lws_context *context, void *buf, size_t len)
+ 	 * return the real count, ie, 0.
+ 	 */
+ 
++#if defined(__AROS__)
++	/* getentropy() (entropy.resource) delivers at most 256 bytes a call */
++	(void)context;
++	while (done < len) {
++		size_t chunk = len - done > 256 ? 256 : len - done;
++
++		if (getentropy(p + done, chunk)) {
++			lws_explicit_bzero(buf, len);
++			return 0;
++		}
++		done += chunk;
++	}
++
++	return done;
++#endif
++
+ 	while (done < len) {
+ 		/* coverity[tainted_scalar] */
+ 		ssize_t n = read(context->fd_random, p + done, len - done);
+diff --git a/lib/plat/unix/unix-sockets.c b/lib/plat/unix/unix-sockets.c
+index bce0e9a..a67e1f3 100644
+--- a/lib/plat/unix/unix-sockets.c
++++ b/lib/plat/unix/unix-sockets.c
+@@ -284,7 +284,8 @@ lws_plat_set_socket_options_ip(lws_sockfd_type fd, uint8_t pri, int lws_flags)
+       !defined(__HAIKU__) && \
+       !defined(__CYGWIN__) && \
+       !defined(__QNX__) && \
+-      !defined(__NuttX__)
++      !defined(__NuttX__) && \
++      !defined(__AROS__)
+ 
+ 	/* the BSDs don't have SO_PRIORITY */
+ 
+@@ -537,7 +538,7 @@ unrepresentable:
+ const char *
+ lws_plat_inet_ntop(int af, const void *src, char *dst, socklen_t cnt)
+ {
+-	return inet_ntop(af, src, dst, cnt);
++	return (const char *)inet_ntop(af, src, dst, cnt);
+ }
+ 
+ int
+diff --git a/lib/plat/unix/unix-sysinfo.c b/lib/plat/unix/unix-sysinfo.c
+index a765e48..dbeb98e 100644
+--- a/lib/plat/unix/unix-sysinfo.c
++++ b/lib/plat/unix/unix-sysinfo.c
+@@ -37,13 +37,19 @@
+ 
+ #include <unistd.h>
+ #include <sys/utsname.h>
+-#if !defined(__ANDROID__) || __ANDROID_API__ >= 24
++#if defined(LWS_BUILTIN_GETIFADDRS)
++/* private-lib-plat-unix.h brings in the builtin getifaddrs.h */
++#define LWS_HAVE_IFADDRS
++#elif !defined(__ANDROID__) || __ANDROID_API__ >= 24
+ #include <ifaddrs.h>
+ #define LWS_HAVE_IFADDRS
+ #endif
+ #if defined(__linux__)
+ #include <sys/sysinfo.h>
+ #endif
++#if !defined(IFF_RUNNING) && defined(IFF_DRV_RUNNING)
++#define IFF_RUNNING IFF_DRV_RUNNING
++#endif
+ #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || \
+     defined(__OpenBSD__) || defined(__DragonFly__)
+ #include <sys/sysctl.h>
+diff --git a/lib/tls/mbedtls/lws-genaes.c b/lib/tls/mbedtls/lws-genaes.c
+index b5fb211..5d2b279 100644
+--- a/lib/tls/mbedtls/lws-genaes.c
++++ b/lib/tls/mbedtls/lws-genaes.c
+@@ -373,6 +373,7 @@ lws_genaes_crypt(struct lws_genaes_ctx *ctx, const uint8_t *in, size_t len,
+ 
+ 		break;
+ 
++#if defined(MBEDTLS_CIPHER_MODE_CFB)
+ 	case LWS_GAESM_CFB128:
+ 		memcpy(iv, iv_or_nonce_ctr_or_data_unit_16, 16);
+ 		n = mbedtls_aes_crypt_cfb128(&ctx->u.ctx, (int)ctx->op, len,
+@@ -384,6 +385,13 @@ lws_genaes_crypt(struct lws_genaes_ctx *ctx, const uint8_t *in, size_t len,
+ 		n = mbedtls_aes_crypt_cfb8(&ctx->u.ctx, (int)ctx->op, len, iv,
+ 					   in, out);
+ 		break;
++#else
++	case LWS_GAESM_CFB128:
++	case LWS_GAESM_CFB8:
++		lwsl_err("%s: mbedtls built without MBEDTLS_CIPHER_MODE_CFB\n",
++			 __func__);
++		return -1;
++#endif
+ 
+ 	case LWS_GAESM_CTR:
+ 		/*
+diff --git a/lib/tls/mbedtls/mbedtls-x509.c b/lib/tls/mbedtls/mbedtls-x509.c
+index c10c3f8..9d1fcc2 100644
+--- a/lib/tls/mbedtls/mbedtls-x509.c
++++ b/lib/tls/mbedtls/mbedtls-x509.c
+@@ -1501,3 +1501,63 @@ lws_x509_create_self_signed(struct lws_context *context,
+ 
+ 	return lws_x509_create_cert(context, cert_buf, cert_len, key_buf, key_len, &info);
+ }
++
++#if !defined(MBEDTLS_FS_IO)
++/*
++ * File loaders for an mbedtls built without MBEDTLS_FS_IO, same contract as
++ * mbedtls' own: the buffer passed to the parser includes the trailing NUL
++ * that alloc_file() reserves, as PEM parsing requires.
++ */
++int
++lws_mbedtls_x509_crt_parse_file(mbedtls_x509_crt *chain, const char *path)
++{
++	lws_filepos_t len;
++	uint8_t *buf;
++	int n;
++
++	if (alloc_file(NULL, path, &buf, &len))
++		return MBEDTLS_ERR_X509_FILE_IO_ERROR;
++
++	n = mbedtls_x509_crt_parse(chain, buf, (size_t)len + 1);
++	lws_free(buf);
++
++	return n;
++}
++
++int
++lws_mbedtls_pk_parse_keyfile(mbedtls_pk_context *ctx, const char *path,
++			     const char *pwd, ...)
++{
++	size_t pwdlen = pwd ? strlen(pwd) : 0;
++	lws_filepos_t len;
++	uint8_t *buf;
++	int n;
++#if defined(MBEDTLS_VERSION_NUMBER) && MBEDTLS_VERSION_NUMBER >= 0x03000000 && \
++    !defined(LWS_HAVE_MBEDTLS_V4)
++	int (*f_rng)(void *, unsigned char *, size_t);
++	void *p_rng;
++	va_list ap;
++
++	va_start(ap, pwd);
++	f_rng = va_arg(ap, int (*)(void *, unsigned char *, size_t));
++	p_rng = va_arg(ap, void *);
++	va_end(ap);
++#endif
++
++	if (alloc_file(NULL, path, &buf, &len))
++		return MBEDTLS_ERR_PK_FILE_IO_ERROR;
++
++#if defined(MBEDTLS_VERSION_NUMBER) && MBEDTLS_VERSION_NUMBER >= 0x03000000 && \
++    !defined(LWS_HAVE_MBEDTLS_V4)
++	n = mbedtls_pk_parse_key(ctx, buf, (size_t)len + 1,
++				 (const unsigned char *)pwd, pwdlen, f_rng, p_rng);
++#else
++	n = mbedtls_pk_parse_key(ctx, buf, (size_t)len + 1,
++				 (const unsigned char *)pwd, pwdlen);
++#endif
++	lws_explicit_bzero(buf, (size_t)len);
++	lws_free(buf);
++
++	return n;
++}
++#endif
+diff --git a/lib/tls/mbedtls/private-lib-tls-mbedtls.h b/lib/tls/mbedtls/private-lib-tls-mbedtls.h
+index 86f542f..553e5dc 100644
+--- a/lib/tls/mbedtls/private-lib-tls-mbedtls.h
++++ b/lib/tls/mbedtls/private-lib-tls-mbedtls.h
+@@ -31,6 +31,20 @@
+ #include <mbedtls/net_sockets.h>
+ #include <errno.h>
+ 
++#if !defined(MBEDTLS_FS_IO)
++/*
++ * mbedtls built without MBEDTLS_FS_IO has no file parsers: read the file
++ * with lws' own alloc_file() and use the in-memory parsers instead.
++ */
++int
++lws_mbedtls_x509_crt_parse_file(mbedtls_x509_crt *chain, const char *path);
++int
++lws_mbedtls_pk_parse_keyfile(mbedtls_pk_context *ctx, const char *path,
++			     const char *pwd, ...);
++#define mbedtls_x509_crt_parse_file lws_mbedtls_x509_crt_parse_file
++#define mbedtls_pk_parse_keyfile lws_mbedtls_pk_parse_keyfile
++#endif
++
+ /*
+  * The f_rng / p_rng pair the mbedtls 3.x apis take (mbedtls 4 apis take
+  * none, so neither is used there).  See LWS_MBEDTLS_PSA_RNG in
+diff --git a/lib/tls/tls.c b/lib/tls/tls.c
+index 6bffa97..facc67d 100644
+--- a/lib/tls/tls.c
++++ b/lib/tls/tls.c
+@@ -600,8 +600,10 @@ lws_tls_server_conn_alpn(struct lws *wsi)
+ 		len = name ? (unsigned int)strlen((const char *)name) : 0;
+ 	}
+ #elif defined(LWS_WITH_MBEDTLS)
++#if defined(MBEDTLS_SSL_ALPN)
+ 	name = (const unsigned char *)mbedtls_ssl_get_alpn_protocol(&wsi->io->tls.ssl->ssl);
+ 	len = name ? (unsigned int)strlen((const char *)name) : 0;
++#endif
+ #else
+ 	SSL_get0_alpn_selected(wsi->io->tls.ssl, &name, &len);
+ #endif

@@ -17,9 +17,15 @@
 #include <sys/socket.h>
 #include <endian.h>
 
+/* Match the configuration the SDK mbedTLS archives were built with */
+#define MBEDTLS_CONFIG_FILE "mbedtls_aros_config.h"
+
 struct Library;
 struct Library *__lws_aros_SocketBase(void);
 #define SocketBase (__lws_aros_SocketBase())
+
+/* Not declared by AROS <net/if.h>; src/lws-aros-net.c (miami.library) */
+unsigned int if_nametoindex(const char *ifname);
 
 #include <proto/bsdsocket.h>
 
