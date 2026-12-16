@@ -66,3 +66,13 @@ Every possible AROS defect found while porting, kept here so that none is lost. 
 |---|---|---|---|---|
 | AROS-TOOL-2 | verified (lws build with test apps) | `x86_64-aros-gcc` rejects `-pthread` ("unrecognized command-line option") | Builds that add `-pthread` for pthread users (lws with test apps, many autotools/CMake projects) fail | lws CMake patch skips it on AROS; link `-lpthread` |
 | AROS-TOOL-1 | verified in the 2026-12-06 W0 research, not re-run | A plain `strip` removes the relocation sections that AROS ELF executables need | The stripped program faults at startup | use `strip --strip-debug` |
+
+## Endianness independence — priority audit (pending)
+
+Owner-directed cross-cutting work item (2026-12-16), governed by [aros-sdk POLICY.md, section 7](https://github.com/JJDSNT/aros-sdk/blob/main/POLICY.md#7-endianness-independence). It is an explicit retrospective audit and a design constraint for new/changed work; it does not alter accepted milestones, their qualification scope, or the approved Express cutoff.
+
+- [ ] Inventory and review libwebsockets configuration and upstream endian detection; HTTP/WS framing, WebSocket extended lengths/masking, TLS, MQTT, optional protocols and dependency boundaries; AROS socket and native shared-library adaptations. Separate own code, port/adaptation code and pinned third-party dependencies; identify byte-order contracts and implicit host-order assumptions.
+- [ ] Record findings with exact affected source revisions and minimal regression cases; schedule and correct confirmed defects within the appropriate workstream rather than introduce speculative conversions or duplicate formats.
+- [ ] Verify canonical byte vectors, relevant interoperability and regressions on little-endian and big-endian runtimes with the applicable SDK; report any unavailable target as pending with its blocker, not as qualified. Preserve existing accepted evidence and document new evidence in the project tracker.
+
+Audit status: pending. Existing validation remains valid only for its documented scope. No new implementation authorization or change of delivery priority is implied.
