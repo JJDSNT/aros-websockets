@@ -13,7 +13,10 @@ ABI freeze is implied.
     x86_64-aros-gcc -I$SDK/include prog.c -o prog \
         -L$SDK/lib -lwebsockets -lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread
 
-No other flag is needed. `-lnet` opens bsdsocket.library for the program
+No other flag is needed. Keep `-lnet` before the mbedTLS archives: the AROS
+SDK's `libmbedtls.a` also defines `SocketBase`, and if the linker takes it
+from there, bsdsocket.library is never opened and the first socket call
+faults. `-lnet` opens bsdsocket.library for the program
 (`SocketBase`) at startup; the mbedTLS archives come with the AROS SDK.
 `pkg-config --static libwebsockets` and CMake's `find_package(libwebsockets)`
 are installed as well.

@@ -20,7 +20,7 @@
 #   RUN_HOST=CMD    a host command started in that namespace before the
 #                   guest boots; its output goes to host.log and its exit
 #                   status to the manifest. Killed when the guest is done.
-#   RUN_FILES="SRC:DEST ..."  extra files for the inputs layer, DEST
+#   RUN_FILES="SRC:DEST ..."  extra files or directories for the inputs layer, DEST
 #                   relative to the guest's SYS:.
 set -eu
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
@@ -36,7 +36,7 @@ mkdir -p "$run/inputs/C" "$run/inputs/S" "$run/inputs/out" \
 	"$run/upper" "$run/ovl-work" "$run/merged"
 for spec in ${RUN_FILES:-}; do
 	mkdir -p "$run/inputs/$(dirname "${spec#*:}")"
-	cp "${spec%%:*}" "$run/inputs/${spec#*:}"
+	cp -r "${spec%%:*}" "$run/inputs/${spec#*:}"
 done
 if [ "${RUN_NET:-0}" = 1 ]; then
 	mkdir -p "$run/inputs/System/Network/AROSTCP/db"
