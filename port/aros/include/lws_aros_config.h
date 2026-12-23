@@ -27,6 +27,12 @@ struct Library *__lws_aros_SocketBase(void);
 /* Not declared by AROS <net/if.h>; src/lws-aros-net.c (miami.library) */
 unsigned int if_nametoindex(const char *ifname);
 
+/* AROSTCP's sockaddr is BSD's, with sa_len: SIOCGIFCONF entries vary in size */
+#define LWS_HAVE_STRUCT_SOCKADDR_SA_LEN
+
+/* src/lws-aros-path.c */
+void lws_aros_path_clean(char *path);
+
 #include <proto/bsdsocket.h>
 
 #endif

@@ -67,12 +67,14 @@ done
 # gets them only after this build.
 syslibs="-lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lpthread"
 
+# LWS_AROS_LDFLAGS=-nix for the upstream tests and examples: AROS' own switch
+# for programs that name files the Unix way (./file, /dir/file).
 cmake -S "$src" -B "$build" -G Ninja \
 	-DCMAKE_TOOLCHAIN_FILE="$here/cmake/aros-$target.cmake" \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_C_FLAGS="$cflags" \
 	-DCMAKE_C_STANDARD_LIBRARIES="$syslibs" \
-	-DCMAKE_EXE_LINKER_FLAGS="$objs -L$tls/lib $syslibs" \
+	-DCMAKE_EXE_LINKER_FLAGS="$objs -L$tls/lib $syslibs ${LWS_AROS_LDFLAGS:-}" \
 	-DLWS_WITH_SHARED=OFF -DLWS_WITH_STATIC=ON \
 	-DLWS_WITHOUT_TESTAPPS=ON -DLWS_WITH_MINIMAL_EXAMPLES=OFF \
 	-DLWS_WITH_SSL=ON -DLWS_WITH_MBEDTLS=ON \

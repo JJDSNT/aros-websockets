@@ -7,7 +7,8 @@
  *     server certificate is verified against CA_FILE for name HOST), send
  *     COUNT patterned binary messages of SIZE bytes, one in flight, and check
  *     every echo.
- *   lws-peer server PORT COUNT
+ *   lws-peer server PORT COUNT [CERT_FILE KEY_FILE]
+ *     (wss:// with a certificate and key.)
  *     Echo binary messages on 0.0.0.0:PORT, any number of connections at
  *     once, until COUNT messages in all have been echoed and a connection
  *     has closed. Reports the peak of simultaneous connections and, on AROS,
@@ -187,7 +188,7 @@ static int
 usage(void)
 {
 	fprintf(stderr, "usage: lws-peer client HOST ADDRESS PORT COUNT SIZE "
-		"[CA_FILE]\n       lws-peer server PORT COUNT\n");
+		"[CA_FILE]\n       lws-peer server PORT COUNT [CERT_FILE KEY_FILE]\n");
 
 	return 2;
 }
@@ -236,6 +237,13 @@ main(int argc, const char **argv)
 		size = 1;
 		info.port = atoi(argv[2]);
 		info.protocols = server_protocols;
+#if defined(LWS_WITH_TLS)
+		if (argc > 5) {
+			info.options = LWS_SERVER_OPTION_DO_SSL_GLOBAL_INIT;
+			info.ssl_cert_filepath = argv[4];
+			info.ssl_private_key_filepath = argv[5];
+		}
+#endif
 	}
 	if (count <= 0 || size <= 0 || size > 1048576)
 		return usage();

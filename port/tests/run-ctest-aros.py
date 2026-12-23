@@ -5,8 +5,9 @@ Runs upstream lws ctest tests on AROS, from the definitions lws' own CMake
 registers in the AROS examples build (.work/build-x86_64-ex, configured with
 LWS_WITHOUT_TESTAPPS=OFF and LWS_WITH_MINIMAL_EXAMPLES=ON). Tests run in
 batches (--batch) per overlay guest (port/run-aros.sh), --jobs guests at once.
-A batch that hangs stops at its timeout; the tests it did not reach then run
-one per guest, so a hang is pinned on one test and costs only its timeout.
+A test with no exit code after --timeout is recorded as a hang and its guest
+is stopped; the tests after it go on in a fresh guest. So a hang is pinned on
+one test and costs only its timeout.
 
 What a test gets in the guest, as ctest gives it on Linux:
   - its WORKING_DIRECTORY, copied to SYS:t/ (without CMakeFiles), as the
@@ -20,7 +21,7 @@ as "skip" with the reason: they need a host-side driver not ported yet.
 Writes .work/runs/PREFIX.summary: "<status> <test> <detail>", status pass,
 fail (exit code), hang (no exit code by the timeout) or skip.
 """
-import argparse, concurrent.futures, json, os, re, shutil, subprocess, sys
+import argparse, concurrent.futures, json, os, re, shutil, subprocess, sys, time
 
 here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.dirname(os.path.dirname(here))
@@ -103,11 +104,33 @@ def run_batch(prefix, idx, batch, timeout):
         if p["bin"] not in bins:
             bins.append(p["bin"])
     specs = ["%s:%s" % (os.path.join(stage, top), top) for top in os.listdir(stage)]
-    subprocess.run([os.path.join(repo, "port", "run-aros.sh"), rn, str(timeout)] + bins +
-                   ["--"] + guest, env=dict(os.environ, RUN_FILES=" ".join(specs)),
-                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    shutil.rmtree(stage, ignore_errors=True)
     out = os.path.join(work, "runs", rn, "upper", "out")
+    guest_run = subprocess.Popen(
+        [os.path.join(repo, "port", "run-aros.sh"), rn, str((timeout + 5) * len(batch) + 60)] +
+        bins + ["--"] + guest, env=dict(os.environ, RUN_FILES=" ".join(specs)),
+        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    ended, since = -1, time.monotonic()
+    while guest_run.poll() is None:
+        time.sleep(0.5)
+        n = sum(os.path.exists(os.path.join(out, "%d.rc" % i)) for i in range(len(batch)))
+        if n != ended:
+            ended, since = n, time.monotonic()
+        # the first test also waits for the boot
+        elif time.monotonic() - since > timeout + (30 if n == 0 else 0):
+            # stop only the guest: run-aros.sh then unmounts and cleans up
+            subprocess.run(["pkill", "-KILL", "-s", str(guest_run.pid), "-x", "AROSBootstrap"])
+            try:
+                guest_run.wait(20)
+            except subprocess.TimeoutExpired:
+                subprocess.run(["pkill", "-KILL", "-s", str(guest_run.pid)])
+                guest_run.wait()
+    # what a stopped run leaves behind: overlayfs makes its work directory 000
+    left = os.path.join(work, "runs", rn, "ovl-work", "work")
+    if os.path.isdir(left):
+        os.chmod(left, 0o700)
+    for d in ("ovl-work", "merged"):
+        shutil.rmtree(os.path.join(work, "runs", rn, d), ignore_errors=True)
+    shutil.rmtree(stage, ignore_errors=True)
     done = {}
     for i, (test, p) in enumerate(batch):
         rc = os.path.join(out, "%d.rc" % i)
@@ -148,27 +171,26 @@ def main():
         log.write(l + "\n")
     subprocess.run([os.path.expanduser("~/aros-sdk/tools/disk-check.sh"), work],
                    stdout=subprocess.DEVNULL, check=True)
-    # Batches share one boot; a hang ends its batch at the guest timeout.
-    # Tests a batch did not reach run again alone, so a hang is pinned on
-    # exactly one test.
     batches = [todo[i:i + a.batch] for i in range(0, len(todo), a.batch)]
-    alone = []
-    with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
-        futs = {ex.submit(run_batch, a.prefix, i, b, a.timeout + 20 * len(b)): b
-                for i, b in enumerate(batches)}
-        for f in concurrent.futures.as_completed(futs):
-            done = f.result()
-            lines += done.values()
-            for l in done.values():
+
+    def run_all(idx, batch):
+        """One batch, in as many guests as its hangs need."""
+        got, part = [], 0
+        while batch:
+            done = run_batch("%s%s" % (a.prefix, "" if not part else "-r%d" % part), idx, batch, a.timeout)
+            got += done.values()
+            # the guest runs them in order: the first without an exit code hung
+            rest = [tp for tp in batch if tp[0]["name"] not in done]
+            if rest:
+                got.append("hang %s -" % rest[0][0]["name"])
+            for l in got[-(len(done) + bool(rest)):]:
                 log.write(l + "\n")
-            alone += [tp for tp in futs[f] if tp[0]["name"] not in done]
+            batch, part = rest[1:], part + 1
+        return got
+
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
-        futs = {ex.submit(run_batch, a.prefix + "-solo", 500 + i, [tp], a.timeout): tp
-                for i, tp in enumerate(alone)}
-        for f in concurrent.futures.as_completed(futs):
-            name = futs[f][0]["name"]
-            lines.append(f.result().get(name, "hang %s -" % name))
-            log.write(lines[-1] + "\n")
+        for got in ex.map(run_all, range(len(batches)), batches):
+            lines += got
     lines.sort()
     open(summary, "w").write("\n".join(lines) + "\n")
     count = {}
