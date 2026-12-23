@@ -1,5 +1,7 @@
 # Conformance and security
 
+What counts for or against the port is set in the [qualification principle](qualification.md).
+
 Initial baseline: [RFC 6455](https://www.rfc-editor.org/rfc/rfc6455), HTTP/1.1 upgrade over TCP. Review errata and applicable updates; HTTP/2 extended CONNECT is outside the initial baseline but remains within the comprehensive upstream port scope. Independent test candidate: [Autobahn Testsuite](https://github.com/crossbario/autobahn-testsuite). Pin suite version and report client/server cases, exclusions and failures separately.
 
 Validate handshake, subprotocol selection, masking direction and fresh unpredictable client keys, fragmentation, UTF-8, lengths/overflow, control frames, ping/pong and close. Bound resources and exercise partial I/O, slow peers, concurrency, backpressure, cancellation, task death and reconnect. Fuzz parser and state transitions; use host sanitizers and native measurements. No automatic application message replay.

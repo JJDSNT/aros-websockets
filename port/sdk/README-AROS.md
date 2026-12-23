@@ -67,6 +67,10 @@ These are lws' own rules, the same on Linux.
   clock around `lws_service()` is not enough, because it may sleep past it.
 - Send large WebSocket messages in fragments. lws closes the connection when
   more than 2 MB is waiting for the socket.
+- WebSocket server: a client whose list of extension offers is longer than 255
+  characters, or that offers the same extension twice, may be refused.
+- WebSocket: when several pings arrive together, only the first is answered. Do
+  not judge a connection by the pong to one particular ping.
 - `host` in the client connect info is sent as it is: add `:port` when the port
   is not the usual one.
 

@@ -17,6 +17,10 @@ Direction approved: comprehensive libwebsockets port for AROS, static link libra
 
 [ISSUE-0003](issues/ISSUE-0003.md). Resume there.
 
+- Base since 2026-12-23: `v5.1-stable` at `9710f89f8a`, requalified with no regression ([change of base](research/W2-baseline.md)).
+- Acceptance follows the owner's [qualification principle](../docs/qualification.md); upstream defects are in the [register](../docs/upstream-defects.md).
+- Left: limits and failure cases, then the evidence write-up.
+
 ## W1: accepted 2026-12-23 (hosted x86_64)
 
 [ISSUE-0002](issues/ISSUE-0002.md), [W1-evidence.md](research/W1-evidence.md) for results and limits, [W1-mbedtls-profile.md](research/W1-mbedtls-profile.md) for the mbedTLS evaluation. What stays open is listed in the [roadmap](../docs/roadmap.md#open-after-w1-not-blocking-w2-owner-decision-2026-12-23).
