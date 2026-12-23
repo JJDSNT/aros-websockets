@@ -7,7 +7,8 @@
 
 #include <sys/types.h>
 
-void lws_aros_send_init(int fd);
+/* others: how many descriptors the context has already */
+void lws_aros_send_init(int fd, unsigned int others);
 ssize_t lws_aros_send(int fd, const void *buf, size_t len, int flags);
 
 #endif

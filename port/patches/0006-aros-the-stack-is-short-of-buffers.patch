@@ -24,7 +24,7 @@ index 7fdb5f3..9c43269 100644
  
  #if defined(LWS_WITH_LATENCY)
 diff --git a/lib/plat/unix/unix-sockets.c b/lib/plat/unix/unix-sockets.c
-index f846cf5..617c906 100644
+index f846cf5..e2bcb7f 100644
 --- a/lib/plat/unix/unix-sockets.c
 +++ b/lib/plat/unix/unix-sockets.c
 @@ -190,6 +190,11 @@ lws_plat_set_socket_options(struct lws_vhost *vhost, int fd, int unix_skt)
@@ -33,7 +33,7 @@ index f846cf5..617c906 100644
  
 +#if defined(__AROS__)
 +	if (!unix_skt)
-+		lws_aros_send_init(fd);
++		lws_aros_send_init(fd, vhost->context->pt[0].fds_count);
 +#endif
 +
  	return lws_plat_set_nonblocking(fd);

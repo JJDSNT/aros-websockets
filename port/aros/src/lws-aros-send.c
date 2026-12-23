@@ -11,21 +11,35 @@
  * later step hides that the earlier ones went through. So no write is larger
  * than the low water mark: then the socket has room for all of it or refuses.
  * 4 KB is the smallest send buffer AROSTCP gives a socket.
+ *
+ * It is better not to run out at all: the stack itself then cannot send, and
+ * connections stall. A socket may hold 128 KB of unsent data by default (16 KB
+ * on m68k, with a pool of 1 MB), so some 32 slow peers are enough. Once a
+ * context has more than a few connections, new ones get a smaller buffer.
  */
 #include <errno.h>
 #include <lws_aros_send.h>
 
 #define PIECE	4096
+#define ROOMY	8	/* connections that keep the stack's own size */
+#if defined(__mc68000__)
+#define SMALL	8192
+#else
+#define SMALL	16384
+#endif
 
 /* for poll(): the stack was short of buffers since the last call */
 volatile int lws_aros_nobufs;
 
 void
-lws_aros_send_init(int fd)
+lws_aros_send_init(int fd, unsigned int others)
 {
-	int low = PIECE;
+	int low = PIECE, small = SMALL;
 
 	(void)setsockopt(fd, SOL_SOCKET, SO_SNDLOWAT, (void *)&low, sizeof(low));
+	if (others > ROOMY)
+		(void)setsockopt(fd, SOL_SOCKET, SO_SNDBUF, (void *)&small,
+				 sizeof(small));
 }
 
 ssize_t
