@@ -164,7 +164,8 @@ def run_buffers():
 def run_load():
     """320 connections, 40 at once, six times, with the memory after each.
     The stack may keep what it took (AROSTCP: up to 4 MB); what counts is that
-    it does not go on growing. run-limits.sh checks the program's own part."""
+    it does not go on growing. It is read a minute after the third and the
+    sixth load, when closed connections (TIME_WAIT) are gone. run-limits.sh checks the program's own part."""
     size = len(get("/big.bin")[1])
     free0 = stat()[1]
     left = []
@@ -188,13 +189,13 @@ def run_load():
         [t.join() for t in ts]
         check(f"load {r + 1}: 320 connections, 40 at once", not errs and size == 3000000, errs[:2])
         check(f"load {r + 1}: connections all gone", settle(base, 20) is not None)
-        time.sleep(3)
-        left.append(free0 - stat()[1])
+        if r % 3 == 2:
+            time.sleep(65)
+            left.append(free0 - stat()[1])
     if free0:
-        check("memory: no endless growth", max(left[3:]) - max(left[:3]) < 300, f"{left} KB not back after each load")
-        time.sleep(65)  # the stack holds closed connections for a minute
+        check("memory: no endless growth", left[1] - left[0] < 300, f"{left} KB not back after 3 and 6 loads")
+        check("memory: within the stack's 4 MB", left[1] < 4096, f"{left[1]} KB")
         end = stat()[1]
-        check("memory: within the stack's 4 MB", free0 - end < 4096, f"{free0 - end} KB not back after a minute")
         print(f"free at start and end: {free0} {end}", flush=True)
 
 

@@ -14,7 +14,8 @@ extern "C" {
  *
  * The first `connections` descriptors of a context keep the stack's own size,
  * and connections made after them get `bytes`. bytes = 0 leaves every
- * connection with the stack's size. Applies to connections made after the
+ * connection with the stack's size. A connection never gets less than four of
+ * its TCP segments, which matters on the loopback (16 KB each). Applies to connections made after the
  * call, in all contexts of the program; normally called before
  * lws_create_context(). The defaults and what they cost: README-AROS.md.
  */

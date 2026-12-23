@@ -72,6 +72,20 @@ values below; it is off only if the program calls the function with `bytes` 0.
 | Descriptors of a context that keep the stack's size | 8 | a client, or a server with few peers, loses nothing |
 | Buffer of the connections after those | 16 KB; 8 KB on m68k | with 110 slow readers, all transfers arrive whole |
 
+**The size asked for and the minimum.** A connection gets the size above or
+four of its TCP segments, whichever is larger. With room for a single segment,
+connections inside the machine were four times slower (3 MB/s against 12). The
+minimum also applies to a size you set yourself:
+
+| Connection | Segment | Asked 16 KB | Asked 32 KB | Asked 128 KB |
+|---|---|---|---|---|
+| Network (Ethernet) | about 1.4 KB | 16 KB | 32 KB | 128 KB |
+| Inside the machine, 16 MB or more free | 16 KB | 64 KB | 64 KB | 128 KB |
+
+The minimum never raises a buffer above what the stack gave it (on m68k: 16 KB,
+also inside the machine). `bytes` 0 turns off the reduction and the minimum
+with it.
+
 What it costs: a connection cannot send faster than its buffer for each round
 trip. With 16 KB that is about 1.6 MB/s at 10 ms, 320 KB/s at 50 ms and 160 KB/s
 at 100 ms; with 128 KB, eight times as much. These are calculated, not measured.
@@ -90,6 +104,9 @@ It holds for the whole program and for connections made afterwards. Count
 connections x buffer against the pool, twice over: a byte may take two in it.
 A build of the library takes other defaults with `LWS_AROS_SNDBUF_CONNECTIONS`
 and `LWS_AROS_SNDBUF_BYTES`.
+
+This works around a limit of AROSTCP and is meant to go when the stack handles
+it. Do not build on the numbers.
 
 If the pool runs out all the same, the library waits and tries again instead of
 closing the connection. The pool is shared with every other program.

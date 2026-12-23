@@ -1,10 +1,10 @@
 #!/bin/sh
-# run-limits.sh RUN_NAME http|https|client|load|loads|slow|slows|buffers - lws on AROS with peers that are
+# run-limits.sh RUN_NAME http|https|client|load|loads|slow|slows|local|buffers - lws on AROS with peers that are
 # slow, stall or leave, and memory after load (lws-limits.c, check-limits.py).
 set -eu
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
 repo=$(dirname "$(dirname "$here")")
-name=${1:?run name}; what=${2:?http, https, client, load, slow, buffers, or loads and slows (over TLS)}
+name=${1:?run name}; what=${2:?http, https, client, load, slow, local, buffers, or loads and slows (over TLS)}
 w="$repo/.work"; sdk="${LWS_SDK_DIR:-$w/sdk-x86_64}"
 cc=$(realpath -e "$HOME/aros-sdk/hosted-x86_64/current")/bin/x86_64-aros-gcc
 t=$(mktemp -d); trap 'rm -rf "$t"; rm -f "$w/runs/$name/inputs/certs/server.key"' EXIT
@@ -28,9 +28,22 @@ slows) limit=60; host="python3 -I $here/wait-port.py 192.168.166.2 9807; python3
 buffers) # the default, never smaller, and a policy of the program's own
 	limit=60; host="for p in 9811 9812 9813; do $c buffers 192.168.166.2 \$p; done; echo result=ok"
 	cmd= ;;
+local) host= cmd= ;;
 client) host="$c client 9803"; cmd='client 192.168.166.1 9803' ;;
 *) exit 2 ;;
 esac
+if [ "$what" = local ]; then # the slow peers are inside AROS, http then https
+	"$cc" -O2 -Wall -D__CONFIG_ROADSHOW__ -I"$sdk/include" -I"$sdk/include/mbedtls-lws" "$here/slow-local.c" -o "$t/slow-local" \
+		-L"$sdk/lib" -lwebsockets -lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lz.static -lpthread
+	RUN_FILES="$t/www:www $t/certs/server.pem:certs/server.pem $t/certs/server.key:certs/server.key" \
+	"$repo/port/run-aros.sh" "$name" 150 "$t/lws-limits" "$t/slow-local" -- "SetEnv LWS_LIMIT 60" \
+		"Run >NIL: C:lws-limits server 9821 SYS:www" "Run >NIL: C:lws-limits server 9822 SYS:www SYS:certs/server.pem SYS:certs/server.key" "Wait 2" \
+		"C:slow-local 9821 /part.bin SYS:www/part.bin http 40 80 110 >SYS:out/local.log" \
+		"C:slow-local 9822 /part.bin SYS:www/part.bin https 40 80 110 >>SYS:out/local.log" >/dev/null 2>&1 || true
+	cat "$w/runs/$name/upper/out/local.log"
+	[ "$(grep -c '^result=ok' "$w/runs/$name/upper/out/local.log")" = 2 ]
+	exit
+fi
 if [ "$what" = buffers ]; then
 	set -- "SetEnv LWS_LIMIT 60" "C:lws-limits server 9811 SYS:www >SYS:out/b1.log" \
 		"SetEnv LWS_SNDBUF 8,0" "C:lws-limits server 9812 SYS:www >SYS:out/b2.log" \

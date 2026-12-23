@@ -5,6 +5,22 @@ with ENOBUFS when many peers read slowly; lws closed those connections in the
 middle of a transfer. port/aros/src/lws-aros-send.c explains, and why trying
 again is safe. The check is port/tests/slow-many.py.
 
+diff --git a/lib/io/client/connect3.c b/lib/io/client/connect3.c
+index 480c236..6b6d66f 100644
+--- a/lib/io/client/connect3.c
++++ b/lib/io/client/connect3.c
+@@ -1900,6 +1900,11 @@ conn_good:
+ 
+ 	lwsl_wsi_debug(wsi, "going into connect_4");
+ 
++#if defined(__AROS__)
++	lws_aros_send_connected(wsi->io->desc.sockfd,
++				wsi->a.context->pt[0].fds_count);
++#endif
++
+ 	return lws_client_connect_4_established(wsi, NULL, plen);
+ 
+ oom4:
 diff --git a/lib/io/output.c b/lib/io/output.c
 index 7fdb5f3..9c43269 100644
 --- a/lib/io/output.c
@@ -24,22 +40,30 @@ index 7fdb5f3..9c43269 100644
  
  #if defined(LWS_WITH_LATENCY)
 diff --git a/lib/plat/unix/unix-sockets.c b/lib/plat/unix/unix-sockets.c
-index f846cf5..e2bcb7f 100644
+index f846cf5..90a266e 100644
 --- a/lib/plat/unix/unix-sockets.c
 +++ b/lib/plat/unix/unix-sockets.c
-@@ -190,6 +190,11 @@ lws_plat_set_socket_options(struct lws_vhost *vhost, int fd, int unix_skt)
+@@ -190,6 +190,19 @@ lws_plat_set_socket_options(struct lws_vhost *vhost, int fd, int unix_skt)
  				    (const void *)&optval, optlen) < 0)
  		return 1;
  
 +#if defined(__AROS__)
-+	if (!unix_skt)
-+		lws_aros_send_init(fd, vhost->context->pt[0].fds_count);
++	if (!unix_skt) {
++		struct sockaddr_storage peer;
++		socklen_t plen = sizeof(peer);
++
++		lws_aros_send_init(fd);
++		/* accepted; a client's has yet to connect (connect3.c) */
++		if (!getpeername(fd, (struct sockaddr *)&peer, &plen))
++			lws_aros_send_connected(fd,
++					vhost->context->pt[0].fds_count);
++	}
 +#endif
 +
  	return lws_plat_set_nonblocking(fd);
  }
  
-@@ -765,7 +770,11 @@ lws_plat_mbedtls_net_send(void *ctx, const uint8_t *buf, size_t len)
+@@ -765,7 +778,11 @@ lws_plat_mbedtls_net_send(void *ctx, const uint8_t *buf, size_t len)
  	if (fd < 0)
  		return MBEDTLS_ERR_NET_INVALID_CONTEXT;
  

@@ -33,7 +33,7 @@ W2 adds the port's first public contract beyond the upstream API, provisional li
 The reduction of send buffers is **enabled by default** (after 8 descriptors, 16 KB; 8 KB on m68k). `bytes` 0 turns it off. It applies to connections made after the call. Defaults and costs: [README-AROS](../port/sdk/README-AROS.md#send-buffers).
 
 - **Scope.** The two values, and the flag that `poll()` reads when the stack is short of buffers, are globals of the program in the static library. In an Exec library shared by several programs, one would change the policy of all. They need state for each opener, or for each context. They join the globals of the [W0 audit](../AI_context/research/W0-evidence.md#shared-library-audit-input-to-w3).
-- **Form.** Whether it stays a function with a vector of its own, takes a context, or becomes a creation option.
+- **Form.** Whether it stays a function with a vector of its own, takes a context, or becomes a creation option. The owner asks that configuration for each context be evaluated first; nothing is decided yet.
 - **Name and header.** Port functions carry `lws_aros_`, apart from upstream's names, so that the upstream API stays unchanged.
 - **Values.** The defaults follow AROSTCP's pool and may change with it. The ABI should promise the function, not the numbers.
 
