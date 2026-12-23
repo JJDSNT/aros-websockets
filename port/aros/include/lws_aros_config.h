@@ -17,8 +17,8 @@
 #include <sys/socket.h>
 #include <endian.h>
 
-/* Match the configuration the SDK mbedTLS archives were built with */
-#define MBEDTLS_CONFIG_FILE "mbedtls_aros_config.h"
+/* The profile port/build-mbedtls.sh builds the mbedTLS archives with */
+#define MBEDTLS_CONFIG_FILE "lws_mbedtls_config.h"
 
 struct Library;
 struct Library *__lws_aros_SocketBase(void);
@@ -27,6 +27,24 @@ struct Library *__lws_aros_SocketBase(void);
 /* Not declared by AROS <net/if.h>; src/lws-aros-net.c (miami.library) */
 unsigned int if_nametoindex(const char *ifname);
 
+/* AROSTCP's sockaddr is BSD's, with sa_len: SIOCGIFCONF entries vary in size */
+#define LWS_HAVE_STRUCT_SOCKADDR_SA_LEN
+
+/* src/lws-aros-path.c */
+void lws_aros_path_clean(char *path);
+
+/* src/lws-aros-fdlimit.c */
+unsigned int lws_aros_fd_limit(unsigned int threads, unsigned int own);
+
 #include <proto/bsdsocket.h>
+
+/*
+ * lws' ioctl() calls are all on sockets. posixc's ioctl() passes only FIONBIO
+ * and FIONREAD on to bsdsocket.library and answers EINVAL to the interface
+ * requests, which getifaddrs.c takes for "buffer too small" until memory runs
+ * out.
+ */
+#include <sys/ioctl.h>
+#define ioctl(fd, req, arg) IoctlSocket(fd, req, (char *)(arg))
 
 #endif

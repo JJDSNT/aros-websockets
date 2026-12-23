@@ -7,7 +7,8 @@
  *     server certificate is verified against CA_FILE for name HOST), send
  *     COUNT patterned binary messages of SIZE bytes, one in flight, and check
  *     every echo.
- *   lws-peer server PORT COUNT
+ *   lws-peer server PORT COUNT [CERT_FILE KEY_FILE]
+ *     (wss:// with a certificate and key.)
  *     Echo binary messages on 0.0.0.0:PORT, any number of connections at
  *     once, until COUNT messages in all have been echoed and a connection
  *     has closed. Reports the peak of simultaneous connections and, on AROS,
@@ -15,7 +16,8 @@
  *
  * Environment: LWS_PEER_LOG (lws log level), LWS_PEER_FDLIMIT (set
  * fd_limit_per_thread: lws' small lookup scheme, no ceiling on descriptor
- * numbers). Prints one result= line; exits 0 only on success. 60 s deadline.
+ * numbers). Prints one result= line; exits 0 only on success. 60 s deadline;
+ * LWS_PEER_TIMEOUT=S sets it and lws' network timeouts, for slow machines.
  */
 #include <libwebsockets.h>
 #include <stdio.h>
@@ -187,7 +189,7 @@ static int
 usage(void)
 {
 	fprintf(stderr, "usage: lws-peer client HOST ADDRESS PORT COUNT SIZE "
-		"[CA_FILE]\n       lws-peer server PORT COUNT\n");
+		"[CA_FILE]\n       lws-peer server PORT COUNT [CERT_FILE KEY_FILE]\n");
 
 	return 2;
 }
@@ -200,6 +202,7 @@ main(int argc, const char **argv)
 	struct lws_context *context;
 	const char *ca = NULL;
 	lws_usec_t start, deadline;
+	int limit = 60;
 	int client, ok;
 
 	if (argc < 2)
@@ -216,6 +219,11 @@ main(int argc, const char **argv)
 	/* LWS_PEER_FDLIMIT=N: lws' small lookup scheme, fd_limit_per_thread N */
 	if (getenv("LWS_PEER_FDLIMIT"))
 		info.fd_limit_per_thread = (unsigned int)atoi(getenv("LWS_PEER_FDLIMIT"));
+	if (getenv("LWS_PEER_TIMEOUT")) {
+		limit = atoi(getenv("LWS_PEER_TIMEOUT"));
+		info.timeout_secs = info.connect_timeout_secs =
+			info.timeout_secs_ah_idle = (unsigned int)limit;
+	}
 	if (client) {
 		count = atoi(argv[5]);
 		size = atoi(argv[6]);
@@ -236,6 +244,13 @@ main(int argc, const char **argv)
 		size = 1;
 		info.port = atoi(argv[2]);
 		info.protocols = server_protocols;
+#if defined(LWS_WITH_TLS)
+		if (argc > 5) {
+			info.options = LWS_SERVER_OPTION_DO_SSL_GLOBAL_INIT;
+			info.ssl_cert_filepath = argv[4];
+			info.ssl_private_key_filepath = argv[5];
+		}
+#endif
 	}
 	if (count <= 0 || size <= 0 || size > 1048576)
 		return usage();
@@ -273,7 +288,7 @@ main(int argc, const char **argv)
 
 	mem_start = FREE_MEM();
 	start = lws_now_usecs();
-	deadline = start + 60 * LWS_US_PER_SEC;
+	deadline = start + limit * LWS_US_PER_SEC;
 	while (!done && lws_now_usecs() < deadline)
 		if (lws_service(context, 0) < 0)
 			break;

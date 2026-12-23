@@ -1,6 +1,7 @@
 #!/bin/sh
 # Reproducible W0/W1 cross-build of upstream libwebsockets for AROS.
-# Usage: port/build-aros.sh [target]   (target: x86_64, the hosted-x86_64 pair)
+# Usage: port/build-aros.sh [target]   (x86_64: the hosted-x86_64 pair; m68k:
+# the amiga-m68k pair)
 # Sources and build trees live in the ignored .work/ directory.
 set -eu
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
@@ -12,6 +13,7 @@ lws_rev=5f39aa483715b813f4d85a692fcb361b5d8d0c1b
 
 case "$target" in
 x86_64) pairlink="$HOME/aros-sdk/hosted-x86_64/current" ;;
+m68k)   pairlink="$HOME/aros-sdk/amiga-m68k/current" ;;
 *) echo "unknown target $target" >&2; exit 2 ;;
 esac
 AROS_PAIR=$(realpath -e "$pairlink"); export AROS_PAIR
@@ -31,17 +33,35 @@ done
 
 "$HOME/aros-sdk/tools/disk-check.sh" "$work"
 
-build="${LWS_BUILD_DIR:-$work/build-$target}"   # LWS_BUILD_DIR: variant builds
 compat="$here/aros"
-cflags="-include $compat/include/lws_aros_config.h -I$compat/include \
+
+# mbedTLS: the AROS port's sources with lws' client and server profile. Built
+# again only when the pair, the recipe or the profile changes.
+tls="$work/mbedtls-$target"
+tlskey=$(cat "$here/build-mbedtls.sh" "$compat/mbedtls/lws_mbedtls_config.h" "$AROS_PAIR/pair.json" | sha256sum | cut -d' ' -f1)
+if [ "$(cat "$tls/key" 2>/dev/null)" != "$tlskey" ]; then
+	"$here/build-mbedtls.sh" "$target" lws "$tls"
+	echo "$tlskey" > "$tls/key"
+fi
+
+build="${LWS_BUILD_DIR:-$work/build-$target}"   # LWS_BUILD_DIR: variant builds
+# lws' configure results depend on the mbedTLS it probed: start over with it
+[ "$(cat "$build/tls-key" 2>/dev/null)" = "$tlskey" ] || rm -rf "$build"
+mkdir -p "$build"; echo "$tlskey" > "$build/tls-key"
+
+cflags="-I$tls/include/mbedtls-lws -include $compat/include/lws_aros_config.h -I$compat/include \
 -D__CONFIG_ROADSHOW__ -D_GNU_SOURCE=1 -D__BSD_VISIBLE=1 \
 -Wno-error=conversion -Wno-error=sign-conversion -Wno-error=missing-field-initializers"
+
+# the m68k inline library calls of the AROS headers bind registers this way;
+# GCC 6 also reports strict-overflow where it simplified a comparison
+[ "$target" = m68k ] && cflags="$cflags -Wno-volatile-register-var -Wno-error=strict-overflow"
 
 # AROS port layer, compiled with the same flags. Built first so that
 # executables linked inside the lws build (upstream minimal
 # examples, LWS_WITH_MINIMAL_EXAMPLES=ON) find it; merged into
 # libwebsockets.a afterwards.
-bin="$AROS_PAIR/bin/x86_64-aros"
+bin="$AROS_PAIR/bin/$target-aros"
 mkdir -p "$build/aros-compat"
 objs=
 for c in "$compat"/src/*.c; do
@@ -49,24 +69,23 @@ for c in "$compat"/src/*.c; do
 	"$bin-gcc" $cflags -O2 -Wall -Werror -c "$c" -o "$o"
 	objs="$objs $o"
 done
-# The port objects go on every executable's link line as objects, not from an
-# archive: otherwise mbedtls_net_init() comes from the SDK's mbedtls_net_aros.o,
-# which defines SocketBase, and libnet's autoinit that opens bsdsocket is never
-# linked (AROS-MBEDTLS-1): SocketBase stays NULL and the first socket call faults.
-# -lnet follows them at once, before the mbedTLS archives lws adds, so that
-# SocketBase is libnet's and not mbedtls_net_aros.o's (which would also bring
-# a second mbedtls_net_init).
-syslibs="-lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread"
+# The port objects go on every executable's link line, because the lws archive
+# gets them only after this build.
+syslibs="-lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lpthread"
 
+# LWS_AROS_LDFLAGS=-nix for the upstream tests and examples: AROS' own switch
+# for programs that name files the Unix way (./file, /dir/file).
 cmake -S "$src" -B "$build" -G Ninja \
 	-DCMAKE_TOOLCHAIN_FILE="$here/cmake/aros-$target.cmake" \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_C_FLAGS="$cflags" \
 	-DCMAKE_C_STANDARD_LIBRARIES="$syslibs" \
-	-DCMAKE_EXE_LINKER_FLAGS="$objs -lnet" \
+	-DCMAKE_EXE_LINKER_FLAGS="$objs -L$tls/lib $syslibs ${LWS_AROS_LDFLAGS:-}" \
 	-DLWS_WITH_SHARED=OFF -DLWS_WITH_STATIC=ON \
 	-DLWS_WITHOUT_TESTAPPS=ON -DLWS_WITH_MINIMAL_EXAMPLES=OFF \
 	-DLWS_WITH_SSL=ON -DLWS_WITH_MBEDTLS=ON \
+	-DLWS_MBEDTLS_INCLUDE_DIRS="$tls/include/mbedtls-lws" \
+	-DLWS_MBEDTLS_LIBRARIES="$tls/lib/libmbedtls-lws.a;$tls/lib/libmbedx509-lws.a;$tls/lib/libmbedcrypto-lws.a" \
 	-DLWS_WITH_HTTP3=OFF -DLWS_ROLE_QUIC=OFF \
 	-DLWS_WITH_STUB=OFF -DUNIX=ON \
 	-DLWS_HAVE_STRERROR=1 -DLWS_WITH_SYS_ASYNC_DNS=OFF \
@@ -88,20 +107,25 @@ rm -rf "$sdk"
 cmake --install "$build" --prefix "$sdk" >/dev/null
 # AROS has no <poll.h>; libwebsockets.h includes it (lws-aros-poll.c in the archive)
 cp "$compat/include/poll.h" "$sdk/include/poll.h"
-# The configuration the SDK mbedTLS archives were built with (AROS-MBEDTLS-2);
-# libwebsockets.h selects it on AROS
-cp "$compat/include/mbedtls_aros_config.h" "$sdk/include/mbedtls_aros_config.h"
+# mbedTLS as one coherent set: archives, headers and the profile they were
+# built with (AROS-MBEDTLS-2), apart from any other mbedTLS in the include
+# path; libwebsockets.h selects that profile on AROS
+cp -r "$tls/include/." "$sdk/include/"
+cp "$tls"/lib/*.a "$sdk/lib/"
 for pc in "$sdk"/lib/pkgconfig/*.pc; do
 	sed -i -e 's|^prefix=.*|prefix=${pcfiledir}/../..|' \
-	    -e 's|^Libs.private:.*|Libs.private: -lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread|' "$pc"
+	    -e 's|^Cflags:.*|Cflags: -I${includedir} -I${includedir}/mbedtls-lws|' \
+	    -e 's|^Libs.private:.*|Libs.private: -lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lpthread|' "$pc"
 done
 mkdir -p "$sdk/share/doc/libwebsockets"
 cp "$src/LICENSE" "$sdk/share/doc/libwebsockets/LICENSE"
+cp "$tls/LICENSE.mbedtls" "$sdk/share/doc/libwebsockets/"
 cp "$repo/port/sdk/README-AROS.md" "$sdk/share/doc/libwebsockets/README-AROS.md"
 {
 	echo "libwebsockets $lws_tag $lws_rev"
 	echo "pair $(basename "$AROS_PAIR")"
 	sha256sum "$repo"/port/patches/*.patch | sed "s|$repo/||"
+	cat "$tls/BUILD-INFO.txt"
 	echo "options ${LWS_EXTRA_CMAKE:-default}"
 } > "$sdk/share/doc/libwebsockets/BUILD-INFO.txt"
 echo "sdk $sdk"
@@ -114,7 +138,7 @@ link() {
 	name=$1; shift
 	"$bin-gcc" $cflags -O2 -I"$src/include" -I"$build/include" \
 		"$@" -o "$out/$name" \
-		-L"$build/lib" -lwebsockets -lnet -lmbedtls -lmbedx509 -lmbedcrypto \
+		-L"$build/lib" -L"$tls/lib" -lwebsockets -lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws \
 		-lpthread
 	echo "linked $out/$name"
 }

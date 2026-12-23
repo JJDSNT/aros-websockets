@@ -1,0 +1,36 @@
+== guest memory 32 MB, before (lws default)
+[2026/12/23 00:31:43:8599] E: __insert_wsi_socket_into_fds: Socket fd 2708 is too high (2560) offset 0
+[2026/12/23 00:31:43:8599] E: [wsi|0|pipe]: __remove_wsi_socket_from_fds: fd 2708 too high (2560)
+[2026/12/23 00:31:43:8599] E: [wsi|0|p: __remove_wsi_socket_from_fds: fd 2708 too high (2560)
+FAIL: free=12MB held=2700 client_fd=0 none
+== 32 MB, after: default, 4000, 20
+ok: free=12MB held=2700 client_fd=2711 default=165 asked=0 walk=3781ns
+ok: free=12MB held=2700 client_fd=2711 default=164 asked=4000 walk=3450ns
+ok: free=12MB held=2700 client_fd=2711 default=164 asked=20 walk=3500ns
+== guest memory 64 MB, before (lws default)
+[2026/12/23 00:31:43:9950] E: __insert_wsi_socket_into_fds: Socket fd 2708 is too high (2560) offset 0
+[2026/12/23 00:31:43:9950] E: [wsi|0|pipe]: __remove_wsi_socket_from_fds: fd 2708 too high (2560)
+[2026/12/23 00:31:43:9950] E: [wsi|0|p: __remove_wsi_socket_from_fds: fd 2708 too high (2560)
+FAIL: free=44MB held=2700 client_fd=0 none
+== 64 MB, after: default, 4000, 20
+ok: free=44MB held=2700 client_fd=2711 default=574 asked=0 walk=2837ns
+ok: free=44MB held=2700 client_fd=2711 default=574 asked=4000 walk=2700ns
+ok: free=44MB held=2700 client_fd=2711 default=574 asked=20 walk=2950ns
+== guest memory 256 MB, before (lws default)
+[2026/12/23 00:31:43:7821] E: __insert_wsi_socket_into_fds: Socket fd 2708 is too high (2560) offset 0
+[2026/12/23 00:31:43:7821] E: [wsi|0|pipe]: __remove_wsi_socket_from_fds: fd 2708 too high (2560)
+[2026/12/23 00:31:43:7821] E: [wsi|0|p: __remove_wsi_socket_from_fds: fd 2708 too high (2560)
+FAIL: free=236MB held=2700 client_fd=0 none
+== 256 MB, after: default, 4000, 20
+ok: free=236MB held=2700 client_fd=2711 default=2560 asked=0 walk=2650ns
+ok: free=236MB held=2700 client_fd=2711 default=2560 asked=4000 walk=2800ns
+ok: free=236MB held=2700 client_fd=2711 default=2560 asked=20 walk=2950ns
+== guest memory 1024 MB, before (lws default)
+[2026/12/23 00:31:43:8583] E: __insert_wsi_socket_into_fds: Socket fd 2708 is too high (2560) offset 0
+[2026/12/23 00:31:43:8583] E: [wsi|0|pipe]: __remove_wsi_socket_from_fds: fd 2708 too high (2560)
+[2026/12/23 00:31:43:8583] E: [wsi|0|p: __remove_wsi_socket_from_fds: fd 2708 too high (2560)
+FAIL: free=1003MB held=2700 client_fd=0 none
+== 1024 MB, after: default, 4000, 20
+ok: free=1003MB held=2700 client_fd=2711 default=2560 asked=0 walk=2750ns
+ok: free=1003MB held=2700 client_fd=2711 default=2560 asked=4000 walk=2850ns
+ok: free=1002MB held=2700 client_fd=2711 default=2560 asked=20 walk=2850ns

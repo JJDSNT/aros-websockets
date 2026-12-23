@@ -3,7 +3,7 @@
     peer.py --lib DIR server PORT [--tls CERT KEY]
         Echo every message on 0.0.0.0:PORT; exit after the first connection
         closes, printing how many messages it echoed.
-    peer.py --lib DIR client URI COUNT SIZE [--retry SECONDS]
+    peer.py --lib DIR client URI COUNT SIZE [--retry SECONDS] [--ca FILE --name NAME]
         Connect (retrying until the server listens), send COUNT patterned
         binary messages of SIZE bytes one at a time and check every echo.
 
@@ -56,12 +56,24 @@ async def serve(args, websockets):
     return 0
 
 
+def tls_options(args):
+    """wss:// client: verify the chain against --ca and the name --name, with
+    exactly the TLS version asked for."""
+    if not args.ca:
+        return {}
+    context = ssl.create_default_context(cafile=args.ca)
+    if args.tls_version:
+        version = {"1.2": ssl.TLSVersion.TLSv1_2, "1.3": ssl.TLSVersion.TLSv1_3}[args.tls_version]
+        context.minimum_version = context.maximum_version = version
+    return {"ssl": context, "server_hostname": args.name}
+
+
 async def connect(args, websockets):
     deadline = time.monotonic() + args.retry
     while True:
         try:
             return await websockets.connect(args.uri, max_size=None,
-                                            open_timeout=5)
+                                            open_timeout=20, **tls_options(args))
         except (OSError, asyncio.TimeoutError, websockets.InvalidHandshake):
             if time.monotonic() > deadline:
                 raise
@@ -82,6 +94,7 @@ async def exchange(ws, args):
 async def client(args, websockets):
     # --parallel N: N connections, all open before any message is sent
     conns = [await connect(args, websockets) for _ in range(args.parallel)]
+    tls = conns[0].transport.get_extra_info("ssl_object")
     start = time.monotonic()
     try:
         matched = await asyncio.gather(*(exchange(ws, args) for ws in conns))
@@ -91,6 +104,7 @@ async def client(args, websockets):
     tag = "" if args.parallel == 1 else f" parallel={args.parallel}"
     print(f"result={'ok' if total == want else 'fail'} role=client "
           f"matched={total} count={want} size={args.size}{tag} "
+          f"tls={tls.version() if tls else 0} "
           f"elapsed_ms={(time.monotonic() - start) * 1000:.0f}", flush=True)
     return 0 if total == want else 1
 
@@ -109,6 +123,9 @@ def main():
     c.add_argument("size", type=int)
     c.add_argument("--retry", type=float, default=60)
     c.add_argument("--parallel", type=int, default=1)
+    c.add_argument("--ca", help="wss: the CA to verify the server against")
+    c.add_argument("--name", help="wss: the name the certificate must carry")
+    c.add_argument("--tls-version", choices=("1.2", "1.3"))
     args = parser.parse_args()
 
     sys.path.insert(0, args.lib)

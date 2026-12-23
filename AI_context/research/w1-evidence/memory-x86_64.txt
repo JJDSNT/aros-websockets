@@ -1,0 +1,49 @@
+== mem-probe ws
+cycle 0 tls=0 connections=50 idle=68K open=786K per_connection=14704B after=378K
+cycle 1 tls=0 connections=50 idle=68K open=672K per_connection=12369B after=264K
+cycle 2 tls=0 connections=50 idle=332K open=936K per_connection=12369B after=528K
+cycle 3 tls=0 connections=50 idle=596K open=1200K per_connection=12369B after=792K
+cycle 4 tls=0 connections=50 idle=860K open=1464K per_connection=12369B after=1056K
+cycle 5 tls=0 connections=50 idle=1124K open=1728K per_connection=12369B after=1320K
+cycle 6 tls=0 connections=50 idle=1388K open=1992K per_connection=12369B after=1584K
+cycle 7 tls=0 connections=50 idle=1652K open=2124K per_connection=9666B after=1716K
+result=ok free=242465K
+== mem-probe wss
+cycle 0 tls=1 connections=50 idle=68K open=4752K per_connection=95928B after=332K
+cycle 1 tls=1 connections=50 idle=0K open=4684K per_connection=95928B after=264K
+cycle 2 tls=1 connections=50 idle=264K open=4948K per_connection=95928B after=528K
+cycle 3 tls=1 connections=50 idle=528K open=5212K per_connection=95928B after=792K
+cycle 4 tls=1 connections=50 idle=792K open=5476K per_connection=95928B after=1056K
+cycle 5 tls=1 connections=50 idle=1056K open=5740K per_connection=95928B after=1320K
+cycle 6 tls=1 connections=50 idle=1320K open=6004K per_connection=95928B after=1650K
+cycle 7 tls=1 connections=50 idle=1650K open=6334K per_connection=95928B after=1914K
+result=ok free=240218K
+== mem-probe, no connections
+cycle 0 tls=0 connections=0 idle=68K open=68K per_connection=0B after=0K
+cycle 1 tls=0 connections=0 idle=68K open=68K per_connection=0B after=0K
+cycle 2 tls=0 connections=0 idle=68K open=68K per_connection=0B after=0K
+cycle 3 tls=0 connections=0 idle=68K open=68K per_connection=0B after=0K
+cycle 4 tls=0 connections=0 idle=68K open=68K per_connection=0B after=0K
+result=ok free=244559K
+== after lws exits
+waited 0s: lost=0K free=244183K
+waited 15s: lost=4K free=244179K
+waited 30s: lost=4K free=244179K
+waited 45s: lost=4K free=244179K
+waited 60s: lost=-1843K free=246027K
+waited 75s: lost=-1843K free=246027K
+== tcp-mem 50 8 75, no lws
+cycle 0 connections=50 after=332K
+cycle 1 connections=50 after=666K
+cycle 2 connections=50 after=930K
+cycle 3 connections=50 after=1194K
+cycle 4 connections=50 after=1458K
+cycle 5 connections=50 after=1722K
+cycle 6 connections=50 after=1854K
+cycle 7 connections=50 after=2118K
+waited 0s: lost=2118K free=244158K
+waited 15s: lost=2164K free=244113K
+waited 30s: lost=2164K free=244113K
+waited 45s: lost=2164K free=244113K
+waited 60s: lost=184K free=246093K
+waited 75s: lost=184K free=246093K

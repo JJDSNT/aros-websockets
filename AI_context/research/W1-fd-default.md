@@ -2,7 +2,7 @@
 
 Owner note (ISSUE-0002): prefer an adaptive default based on the memory available at context creation, the cost per descriptor, the effective AROS TCP/IP and socket limits, and lower and upper bounds. Explicit application configuration and upstream API semantics must be kept. Review the existing lws sizing mechanisms first.
 
-Status: review of the mechanisms and a proposal. Nothing is implemented, and the formula is not decided.
+Status: **implemented on 2026-12-23** (`port/aros/src/lws-aros-fdlimit.c`): free memory / 8 / 10 KB / service threads, plus what lws needs itself, from 6 connections to 2560 entries. Tables are always sized to a count on AROS. Results in [W1-evidence.md](W1-evidence.md). The text below is the design input.
 
 ## What lws already does (v5.1.0)
 

@@ -13,7 +13,7 @@ index 5be0716..21c8228 100644
  	# http://stackoverflow.com/questions/2391194/what-is-gs-pthread-equiv-in-clang
  	set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -pthread" )
 diff --git a/include/libwebsockets.h b/include/libwebsockets.h
-index cd2134f..9bd7d2f 100644
+index cd2134f..e19a2b7 100644
 --- a/include/libwebsockets.h
 +++ b/include/libwebsockets.h
 @@ -48,7 +48,7 @@ extern "C" {
@@ -40,15 +40,68 @@ index cd2134f..9bd7d2f 100644
  #endif
 +#if defined(__AROS__) && !defined(MBEDTLS_CONFIG_FILE)
 +/*
-+ * The AROS SDK's mbedTLS archives are built with mbedtls_aros_config.h, not
-+ * the default mbedtls_config.h it installs: use the same configuration, or
-+ * the TLS structures seen here differ from the library's.
++ * The mbedTLS archives shipped with lws on AROS are built with this profile,
++ * not the default mbedtls_config.h: use the same configuration, or the TLS
++ * structures seen here differ from the library's.
 + */
-+#define MBEDTLS_CONFIG_FILE "mbedtls_aros_config.h"
++#define MBEDTLS_CONFIG_FILE "lws_mbedtls_config.h"
 +#endif
  
  #if defined(LWS_WITH_TLS)
  #include <mbedtls/ssl.h>
+diff --git a/lib/core/context.c b/lib/core/context.c
+index 30d875b..216b91d 100644
+--- a/lib/core/context.c
++++ b/lib/core/context.c
+@@ -1490,12 +1490,25 @@ lws_create_context(const struct lws_context_creation_info *info)
+ 	}
+ #endif
+ 
++#if defined(__AROS__)
++	/*
++	 * Descriptor numbers are system-wide and there is no process limit, so
++	 * the tables can't be indexed by number: always size them to a count
++	 */
++	context->max_fds = (unsigned int)INT_MAX;
++	if (!lpf)
++		lpf = lws_aros_fd_limit(context->count_threads,
++					LWS_FD_LIMIT_PER_THREAD_MIN);
++	lwsl_cx_info(context, "fd limit per thread %u (%s)", lpf,
++		     info->fd_limit_per_thread ? "set" : "from free memory");
++#endif
++
+ 	/*
+ 	 * deal with any max_fds override, if it's reducing (setting it to
+ 	 * more than ulimit -n is meaningless).  The platform init will
+ 	 * figure out what if this is something it can deal with.
+ 	 */
+-	if (info->fd_limit_per_thread) {
++	if (lpf) {
+ 		unsigned int mf = lpf * context->count_threads;
+ 
+ 		if (mf < context->max_fds) {
+@@ -1595,7 +1608,7 @@ lws_create_context(const struct lws_context_creation_info *info)
+ #endif
+ #endif
+ 
+-	if (info->fd_limit_per_thread)
++	if (lpf)
+ 		context->fd_limit_per_thread = lpf;
+ 	else
+ 		if (context->count_threads)
+diff --git a/lib/core/private-lib-core.h b/lib/core/private-lib-core.h
+index 0e5bd01..f6e6d15 100644
+--- a/lib/core/private-lib-core.h
++++ b/lib/core/private-lib-core.h
+@@ -1481,7 +1481,7 @@ const struct lws_plat_file_ops *
+ lws_vfs_select_fops(const struct lws_plat_file_ops *fops, const char *vfs_path,
+ 		    const char **vpath);
+ 
+-#if defined(LWS_WITH_FILE_OPS) && (defined(WIN32) || defined(__APPLE__))
++#if defined(LWS_WITH_FILE_OPS) && (defined(WIN32) || defined(__APPLE__) || defined(__AROS__))
+ /*
+  * The platform's filesystems find a file by more names than its own: case
+  * folds, and on windows trailing dots and spaces are dropped and 8.3 short
 diff --git a/lib/io/pipe/ops-pipe.c b/lib/io/pipe/ops-pipe.c
 index 2700c79..3eebac3 100644
 --- a/lib/io/pipe/ops-pipe.c
@@ -62,6 +115,40 @@ index 2700c79..3eebac3 100644
  #elif !defined(WIN32) && !defined(_WIN32)
  	char s[100];
  	int n;
+diff --git a/lib/misc/cache-ttl/file.c b/lib/misc/cache-ttl/file.c
+index 0237cde..13ef6ef 100644
+--- a/lib/misc/cache-ttl/file.c
++++ b/lib/misc/cache-ttl/file.c
+@@ -143,7 +143,7 @@ nsc_lock(const char *lock)
+ 	struct stat s;
+ 	int fd_lock, fd_old, stale;
+ 
+-	fd_lock = open(lock, LWS_O_CREAT | O_EXCL, 0600);
++	fd_lock = open(lock, LWS_O_CREAT | O_EXCL | LWS_O_WRONLY, 0600);
+ 	if (fd_lock < 0 && errno == EEXIST) {
+ 		/*
+ 		 * Judge the age of the lock file we have open, not of whatever
+@@ -161,7 +161,7 @@ nsc_lock(const char *lock)
+ 		if (stale) {
+ 			lwsl_notice("%s: removing stale %s\n", __func__, lock);
+ 			unlink(lock);
+-			fd_lock = open(lock, LWS_O_CREAT | O_EXCL, 0600);
++			fd_lock = open(lock, LWS_O_CREAT | O_EXCL | LWS_O_WRONLY, 0600);
+ 		}
+ 	}
+ 
+@@ -828,9 +828,9 @@ nsc_regen(lws_cache_nscookiejar_t *cache, const char *specific_key_delete,
+ 	close(ctx.fdt);
+ 	ctx.fdt = -1;
+ 
+-#if defined(WIN32)
++#if defined(WIN32) || defined(__AROS__)
+ 	/*
+-	 * On Windows, unlink / rename fail while fd holds the original
++	 * On Windows and AROS, unlink / rename fail while fd holds the original
+ 	 * file open for reading.  Close it first so the replace can
+ 	 * succeed.  nsc_backing_close_unlock() checks fd >= 0, so
+ 	 * setting it to -1 makes the later close a safe no-op.
 diff --git a/lib/plat/unix/private-lib-plat-unix.h b/lib/plat/unix/private-lib-plat-unix.h
 index d8ca3a2..312ba0b 100644
 --- a/lib/plat/unix/private-lib-plat-unix.h
@@ -291,137 +378,44 @@ index a765e48..dbeb98e 100644
  #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || \
      defined(__OpenBSD__) || defined(__DragonFly__)
  #include <sys/sysctl.h>
-diff --git a/lib/tls/mbedtls/lws-genaes.c b/lib/tls/mbedtls/lws-genaes.c
-index b5fb211..5d2b279 100644
---- a/lib/tls/mbedtls/lws-genaes.c
-+++ b/lib/tls/mbedtls/lws-genaes.c
-@@ -373,6 +373,7 @@ lws_genaes_crypt(struct lws_genaes_ctx *ctx, const uint8_t *in, size_t len,
- 
- 		break;
- 
-+#if defined(MBEDTLS_CIPHER_MODE_CFB)
- 	case LWS_GAESM_CFB128:
- 		memcpy(iv, iv_or_nonce_ctr_or_data_unit_16, 16);
- 		n = mbedtls_aes_crypt_cfb128(&ctx->u.ctx, (int)ctx->op, len,
-@@ -384,6 +385,13 @@ lws_genaes_crypt(struct lws_genaes_ctx *ctx, const uint8_t *in, size_t len,
- 		n = mbedtls_aes_crypt_cfb8(&ctx->u.ctx, (int)ctx->op, len, iv,
- 					   in, out);
- 		break;
-+#else
-+	case LWS_GAESM_CFB128:
-+	case LWS_GAESM_CFB8:
-+		lwsl_err("%s: mbedtls built without MBEDTLS_CIPHER_MODE_CFB\n",
-+			 __func__);
-+		return -1;
-+#endif
- 
- 	case LWS_GAESM_CTR:
- 		/*
-diff --git a/lib/tls/mbedtls/mbedtls-x509.c b/lib/tls/mbedtls/mbedtls-x509.c
-index c10c3f8..9d1fcc2 100644
---- a/lib/tls/mbedtls/mbedtls-x509.c
-+++ b/lib/tls/mbedtls/mbedtls-x509.c
-@@ -1501,3 +1501,63 @@ lws_x509_create_self_signed(struct lws_context *context,
- 
- 	return lws_x509_create_cert(context, cert_buf, cert_len, key_buf, key_len, &info);
- }
-+
-+#if !defined(MBEDTLS_FS_IO)
-+/*
-+ * File loaders for an mbedtls built without MBEDTLS_FS_IO, same contract as
-+ * mbedtls' own: the buffer passed to the parser includes the trailing NUL
-+ * that alloc_file() reserves, as PEM parsing requires.
-+ */
-+int
-+lws_mbedtls_x509_crt_parse_file(mbedtls_x509_crt *chain, const char *path)
-+{
-+	lws_filepos_t len;
-+	uint8_t *buf;
-+	int n;
-+
-+	if (alloc_file(NULL, path, &buf, &len))
-+		return MBEDTLS_ERR_X509_FILE_IO_ERROR;
-+
-+	n = mbedtls_x509_crt_parse(chain, buf, (size_t)len + 1);
-+	lws_free(buf);
-+
-+	return n;
-+}
-+
-+int
-+lws_mbedtls_pk_parse_keyfile(mbedtls_pk_context *ctx, const char *path,
-+			     const char *pwd, ...)
-+{
-+	size_t pwdlen = pwd ? strlen(pwd) : 0;
-+	lws_filepos_t len;
-+	uint8_t *buf;
-+	int n;
-+#if defined(MBEDTLS_VERSION_NUMBER) && MBEDTLS_VERSION_NUMBER >= 0x03000000 && \
-+    !defined(LWS_HAVE_MBEDTLS_V4)
-+	int (*f_rng)(void *, unsigned char *, size_t);
-+	void *p_rng;
-+	va_list ap;
-+
-+	va_start(ap, pwd);
-+	f_rng = va_arg(ap, int (*)(void *, unsigned char *, size_t));
-+	p_rng = va_arg(ap, void *);
-+	va_end(ap);
-+#endif
-+
-+	if (alloc_file(NULL, path, &buf, &len))
-+		return MBEDTLS_ERR_PK_FILE_IO_ERROR;
-+
-+#if defined(MBEDTLS_VERSION_NUMBER) && MBEDTLS_VERSION_NUMBER >= 0x03000000 && \
-+    !defined(LWS_HAVE_MBEDTLS_V4)
-+	n = mbedtls_pk_parse_key(ctx, buf, (size_t)len + 1,
-+				 (const unsigned char *)pwd, pwdlen, f_rng, p_rng);
-+#else
-+	n = mbedtls_pk_parse_key(ctx, buf, (size_t)len + 1,
-+				 (const unsigned char *)pwd, pwdlen);
-+#endif
-+	lws_explicit_bzero(buf, (size_t)len);
-+	lws_free(buf);
-+
-+	return n;
-+}
-+#endif
-diff --git a/lib/tls/mbedtls/private-lib-tls-mbedtls.h b/lib/tls/mbedtls/private-lib-tls-mbedtls.h
-index 86f542f..553e5dc 100644
---- a/lib/tls/mbedtls/private-lib-tls-mbedtls.h
-+++ b/lib/tls/mbedtls/private-lib-tls-mbedtls.h
-@@ -31,6 +31,20 @@
- #include <mbedtls/net_sockets.h>
- #include <errno.h>
- 
-+#if !defined(MBEDTLS_FS_IO)
-+/*
-+ * mbedtls built without MBEDTLS_FS_IO has no file parsers: read the file
-+ * with lws' own alloc_file() and use the in-memory parsers instead.
-+ */
-+int
-+lws_mbedtls_x509_crt_parse_file(mbedtls_x509_crt *chain, const char *path);
-+int
-+lws_mbedtls_pk_parse_keyfile(mbedtls_pk_context *ctx, const char *path,
-+			     const char *pwd, ...);
-+#define mbedtls_x509_crt_parse_file lws_mbedtls_x509_crt_parse_file
-+#define mbedtls_pk_parse_keyfile lws_mbedtls_pk_parse_keyfile
-+#endif
-+
- /*
-  * The f_rng / p_rng pair the mbedtls 3.x apis take (mbedtls 4 apis take
-  * none, so neither is used there).  See LWS_MBEDTLS_PSA_RNG in
-diff --git a/lib/tls/tls.c b/lib/tls/tls.c
-index 6bffa97..facc67d 100644
---- a/lib/tls/tls.c
-+++ b/lib/tls/tls.c
-@@ -600,8 +600,10 @@ lws_tls_server_conn_alpn(struct lws *wsi)
- 		len = name ? (unsigned int)strlen((const char *)name) : 0;
+diff --git a/lib/sansio/http/server/server.c b/lib/sansio/http/server/server.c
+index ba1f6e7..1d8f367 100644
+--- a/lib/sansio/http/server/server.c
++++ b/lib/sansio/http/server/server.c
+@@ -510,6 +510,16 @@ lws_http_serve(struct lws *wsi, char *uri, const char *origin,
  	}
- #elif defined(LWS_WITH_MBEDTLS)
-+#if defined(MBEDTLS_SSL_ALPN)
- 	name = (const unsigned char *)mbedtls_ssl_get_alpn_protocol(&wsi->io->tls.ssl->ssl);
- 	len = name ? (unsigned int)strlen((const char *)name) : 0;
-+#endif
- #else
- 	SSL_get0_alpn_selected(wsi->io->tls.ssl, &name, &len);
  #endif
+ 
++#if defined(__AROS__)
++	/* "NAME:" selects a volume, whatever origin comes before it */
++	if (strchr(uri, ':')) {
++		lwsl_wsi_notice(wsi, "refusing ':' in served path");
++		lws_return_http_status(wsi, HTTP_STATUS_FORBIDDEN, NULL);
++
++		return -1;
++	}
++#endif
++
+ #if defined(LWS_ROLE_H1) || defined(LWS_ROLE_H2) || defined(LWS_ROLE_H3)
+ 	if (wsi->a.vhost->http.error_document_404) {
+ 		const char *e = wsi->a.vhost->http.error_document_404;
+@@ -524,6 +534,9 @@ lws_http_serve(struct lws *wsi, char *uri, const char *origin,
+ #endif
+ 
+ 	lws_snprintf(path, sizeof(path) - 1, "%s/%s", origin, uri);
++#if defined(__AROS__)
++	lws_aros_path_clean(path);
++#endif
+ 
+ #if !defined(_WIN32_WCE)
+ 
+@@ -597,6 +610,9 @@ lws_http_serve(struct lws *wsi, char *uri, const char *origin,
+ 			lwsl_debug("default filename append to dir\n");
+ 			lws_snprintf(path, sizeof(path) - 1, "%s/%s/%s",
+ 				 origin, uri, m->def ? m->def : "index.html");
++#if defined(__AROS__)
++			lws_aros_path_clean(path);
++#endif
+ 		}
+ 
+ 	} while ((S_IFMT & st.st_mode) != S_IFREG && spin < 5);
