@@ -11,6 +11,8 @@ Set by the owner on 2026-12-23 and refined the same day. It applies to the accep
 5. **Correcting it is an additional contribution** of the port, not a condition of it.
 6. **Limitations of security, integrity and conformance stay visible**, whoever they come from.
 
+7. **The root cause is corrected in the layer it belongs to**, and workarounds are exceptions with a condition for their removal: [aros-sdk POLICY.md, section 9](https://github.com/JJDSNT/aros-sdk/blob/main/POLICY.md#9-defects-are-corrected-at-their-root-cause).
+
 ## How it is applied
 
 - *Original library* means unmodified source at the pinned commit, without the port's patches. *Equivalent conditions* means the same options that matter, the same test and the same peer. The reference is Linux x86_64.
@@ -21,3 +23,12 @@ Set by the owner on 2026-12-23 and refined the same day. It applies to the accep
 - Defects that affect a program's security or data are also named in the SDK's README, for those who never read this repository.
 - A correction the port chooses to carry is a patch of its own, marked as such, and goes away once upstream has one. Submitting anything upstream needs the owner's authorization.
 - When the base changes, the register is checked again.
+
+## Regression strategy (owner, 2026-12-23)
+
+From W3 on. W2 ran the complete set several times while the library was still changing, and most of that time was lost.
+
+1. **While developing: targeted tests.** Those that exercise what changed, and the ones that failed. A test that a change cannot affect is not repeated.
+2. **The complete set runs at formal qualification points only**, once, on frozen code. Before starting it, the targeted tests pass, repeated when the failure they cover is intermittent.
+3. **If it finds a defect,** the correction is checked with targeted tests. What it could have affected is repeated, and the earlier results stay valid for the rest. The evidence says which revision each result comes from.
+4. **Another complete run needs a concrete technical reason** and the owner's authorization, asked with the reason and the expected time.

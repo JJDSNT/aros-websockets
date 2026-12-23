@@ -1,0 +1,71 @@
+== AROS c1
+result=ok role=client cases=247 unfinished=0
+cases=247 FAILED=1 INFORMATIONAL=3 NON-STRICT=8 OK=235
+   2.10 FAILED OK
+== AROS c121
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+== AROS c122
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+== AROS c123
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+== AROS c124
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+== AROS c125
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+== AROS c131
+result=ok role=client cases=36 unfinished=0
+cases=36 OK=36
+== AROS c133
+result=ok role=client cases=36 unfinished=0
+cases=36 OK=36
+== AROS c135
+result=ok role=client cases=36 unfinished=0
+cases=36 OK=36
+== AROS c137
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+== AROS c9
+result=ok role=client cases=54 unfinished=0
+cases=54 OK=54
+== AROS s1
+result=ok role=server
+cases=247 FAILED=1 INFORMATIONAL=3 OK=243
+   2.5 OK FAILED BY CLIENT
+   2.10 FAILED OK
+   3.2 OK FAILED BY CLIENT
+   3.5 OK FAILED BY CLIENT
+   3.6 OK FAILED BY CLIENT
+   3.7 OK FAILED BY CLIENT
+   7.3.6 OK FAILED BY CLIENT
+== AROS s121
+result=ok role=server
+cases=18 OK=18
+== AROS s122
+result=ok role=server
+cases=18 OK=18
+== AROS s123
+result=ok role=server
+cases=18 OK=18
+== AROS s124
+result=ok role=server
+cases=18 OK=18
+== AROS s125
+result=ok role=server
+cases=18 OK=18
+== AROS s131
+result=ok role=server
+cases=36 OK=36
+== AROS s133
+result=ok role=server
+cases=36 OK=36
+== AROS s135
+result=ok role=server
+cases=54 OK=54
+== AROS s9
+result=ok role=server
+cases=54 OK=54
