@@ -1,0 +1,147 @@
+# Slow readers. Inside AROS (slow-local.c): free = no reduction, old = 16 KB, new = four segments. 'refused' over https: the test's own 32 handshakes at once
+#### inside AROS, round 1 (all variants)
+== free http
+40 local clients: whole=40 3628 ms
+80 local clients: whole=80 4579 ms
+110 local clients: whole=110 5754 ms
+result=ok bad=0
+== free https
+40 local clients: whole=32 refused=8 4111 ms
+80 local clients: whole=32 refused=48 4259 ms
+110 local clients: whole=32 refused=78 4619 ms
+result=fail bad=134
+== old http
+40 local clients: whole=40 3616 ms
+80 local clients: whole=80 4534 ms
+110 local clients: whole=110 5760 ms
+result=ok bad=0
+== old https
+40 local clients: whole=32 refused=8 4297 ms
+80 local clients: whole=32 refused=48 4204 ms
+110 local clients: whole=31 cut=1 refused=78 4654 ms
+result=fail bad=135
+== new http
+40 local clients: whole=40 3513 ms
+80 local clients: whole=80 4025 ms
+110 local clients: whole=110 5149 ms
+result=ok bad=0
+== new https
+40 local clients: whole=32 refused=8 4057 ms
+80 local clients: whole=32 refused=48 4295 ms
+110 local clients: whole=32 refused=78 4604 ms
+result=fail bad=134
+#### inside AROS, rounds 2 and 3 (new)
+== new http
+40 local clients: whole=40 3452 ms
+80 local clients: whole=80 3944 ms
+110 local clients: whole=110 4189 ms
+result=ok bad=0
+== new https
+40 local clients: whole=32 refused=8 3783 ms
+80 local clients: whole=32 refused=48 3799 ms
+110 local clients: whole=32 refused=78 3829 ms
+result=fail bad=134
+== new http
+40 local clients: whole=40 3407 ms
+80 local clients: whole=80 3889 ms
+110 local clients: whole=110 4299 ms
+result=ok bad=0
+== new https
+40 local clients: whole=32 refused=8 3787 ms
+80 local clients: whole=32 refused=48 3854 ms
+110 local clients: whole=32 refused=78 3824 ms
+result=fail bad=134
+#### ws-server-examples, 6 guests at once; 'on' = 16 KB, 'new' = four segments
+# https repeated, one handshake at a time, and the effective SO_SNDBUF
+== 1798012959-free-http
+sndbuf=146988
+ | 40 local clients: whole=40 4092 ms
+sndbuf=146988
+ | 80 local clients: whole=80 6772 ms
+sndbuf=146988
+ | 110 local clients: timeout=110 50794 ms
+result=fail bad=110
+== 1798012959-free-https
+40 local clients: whole=40 5791 ms
+80 local clients: whole=80 11515 ms
+110 local clients: whole=110 10984 ms
+result=ok bad=0
+== 1798012959-new-http
+sndbuf=65328
+ | 40 local clients: whole=40 3954 ms
+sndbuf=65328
+ | 80 local clients: whole=80 6715 ms
+sndbuf=65328
+ | 110 local clients: whole=110 6169 ms
+result=ok bad=0
+== 1798012959-new-https
+40 local clients: whole=40 5919 ms
+80 local clients: whole=80 11294 ms
+110 local clients: whole=110 11074 ms
+result=ok bad=0
+== 1798012959-old-http
+sndbuf=16384
+ | 40 local clients: whole=40 3999 ms
+sndbuf=16384
+ | 80 local clients: whole=80 7952 ms
+sndbuf=16384
+ | 110 local clients: timeout=110 53289 ms
+result=fail bad=110
+== 1798012959-old-https
+40 local clients: whole=40 5839 ms
+80 local clients: whole=80 11194 ms
+110 local clients: whole=110 11059 ms
+result=ok bad=0
+# 110 clients, three times
+== 110 local http clients, and one more connection while none of them reads
+== free http
+sndbuf=146988
+ | 110 local clients: whole=110 5711 ms
+== old http
+sndbuf=16384
+ | 110 local clients: whole=110 5833 ms
+== new http
+sndbuf=65328
+ | 110 local clients: whole=110 5555 ms
+== free http
+sndbuf=146988
+ | 110 local clients: whole=110 5747 ms
+== old http
+sndbuf=16384
+ | 110 local clients: whole=110 5750 ms
+== new http
+sndbuf=65328
+ | 110 local clients: whole=110 5585 ms
+== free http
+sndbuf=146988
+ | 110 local clients: whole=110 5955 ms
+== old http
+sndbuf=16384
+ | 110 local clients: whole=110 5708 ms
+== new http
+sndbuf=65328
+ | 110 local clients: whole=110 5692 ms
+CARGA-DONE
+# Over the network
+#### over the network, 2 rounds
+== slow
+40 clients: {'whole': 40} [] 5.9 s
+80 clients: {'whole': 80} [] 9.0 s
+110 clients: {'whole': 110} [] 11.2 s
+result=ok bad=0
+== slows
+40 clients: {'whole': 40} [] 6.0 s
+80 clients: {'whole': 80} [] 9.5 s
+110 clients: {'whole': 110} [] 12.0 s
+result=ok bad=0
+== slow
+40 clients: {'whole': 40} [] 5.7 s
+80 clients: {'whole': 80} [] 8.8 s
+110 clients: {'whole': 110} [] 11.1 s
+result=ok bad=0
+== slows
+40 clients: {'whole': 40} [] 5.8 s
+80 clients: {'whole': 80} [] 9.2 s
+110 clients: {'whole': 110} [] 11.7 s
+result=ok bad=0
+PROVA-DONE
