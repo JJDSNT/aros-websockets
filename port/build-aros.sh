@@ -19,13 +19,19 @@ esac
 AROS_PAIR=$(realpath -e "$pairlink"); export AROS_PAIR
 
 src="$work/lws-${lws_tag#v}"
+# LWS_EVAL="DIRECTORY REVISION": build another upstream checkout instead, to
+# evaluate it. Port patches it already contains do not apply and are skipped.
+if [ -n "${LWS_EVAL:-}" ]; then
+	src=${LWS_EVAL% *}; lws_rev=${LWS_EVAL#* }; lws_tag="evaluation"
+fi
 if [ ! -d "$src" ]; then
 	git clone -q --depth 1 --branch "$lws_tag" \
 		https://github.com/warmcat/libwebsockets.git "$src"
 fi
 [ "$(git -C "$src" rev-parse HEAD)" = "$lws_rev" ] || {
 	echo "$src is not $lws_rev" >&2; exit 1; }
-# Port patches (none yet beyond the out-of-tree compat layer)
+# Port patches: 0001 is the AROS platform, the others are fixes upstream made
+# after this release
 for p in "$here"/patches/*.patch; do
 	[ -e "$p" ] || continue
 	git -C "$src" apply --check "$p" 2>/dev/null && git -C "$src" apply "$p"
@@ -71,7 +77,13 @@ for c in "$compat"/src/*.c; do
 done
 # The port objects go on every executable's link line, because the lws archive
 # gets them only after this build.
-syslibs="-lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lpthread"
+syslibs="-lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lz.static -lpthread"
+
+# permessage-deflate uses the zlib of the AROS SDK. Its header is already in
+# the compiler's own path. Naming that directory to lws would put the SDK's
+# mbedTLS headers before ours, so lws is given a directory without either.
+zlib=$("$bin-gcc" -print-file-name=libz.static.a)
+[ -f "$zlib" ] || { echo "no libz.static.a in the pair" >&2; exit 1; }
 
 # LWS_AROS_LDFLAGS=-nix for the upstream tests and examples: AROS' own switch
 # for programs that name files the Unix way (./file, /dir/file).
@@ -88,7 +100,8 @@ cmake -S "$src" -B "$build" -G Ninja \
 	-DLWS_MBEDTLS_LIBRARIES="$tls/lib/libmbedtls-lws.a;$tls/lib/libmbedx509-lws.a;$tls/lib/libmbedcrypto-lws.a" \
 	-DLWS_WITH_HTTP3=OFF -DLWS_ROLE_QUIC=OFF \
 	-DLWS_WITH_STUB=OFF -DUNIX=ON \
-	-DLWS_WITH_RANGES=ON -DLWS_ROLE_MQTT=ON \
+	-DLWS_WITH_RANGES=ON -DLWS_ROLE_MQTT=ON -DLWS_WITHOUT_EXTENSIONS=OFF \
+	-DLWS_ZLIB_LIBRARIES="$zlib" -DLWS_ZLIB_INCLUDE_DIRS="$compat/include" \
 	-DLWS_HAVE_STRERROR=1 -DLWS_WITH_SYS_ASYNC_DNS=OFF \
 	${LWS_EXTRA_CMAKE:-}
 # The library must build; with LWS_WITH_MINIMAL_EXAMPLES=ON some upstream
@@ -116,7 +129,7 @@ cp "$tls"/lib/*.a "$sdk/lib/"
 for pc in "$sdk"/lib/pkgconfig/*.pc; do
 	sed -i -e 's|^prefix=.*|prefix=${pcfiledir}/../..|' \
 	    -e 's|^Cflags:.*|Cflags: -I${includedir} -I${includedir}/mbedtls-lws|' \
-	    -e 's|^Libs.private:.*|Libs.private: -lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lpthread|' "$pc"
+	    -e 's|^Libs.private:.*|Libs.private: -lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lz.static -lpthread|' "$pc"
 done
 mkdir -p "$sdk/share/doc/libwebsockets"
 cp "$src/LICENSE" "$sdk/share/doc/libwebsockets/LICENSE"
@@ -140,7 +153,7 @@ link() {
 	"$bin-gcc" $cflags -O2 -I"$src/include" -I"$build/include" \
 		"$@" -o "$out/$name" \
 		-L"$build/lib" -L"$tls/lib" -lwebsockets -lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws \
-		-lpthread
+		-lz.static -lpthread
 	echo "linked $out/$name"
 }
 link lws-ws-server-echo "$ex/ws-server/minimal-ws-server-echo/minimal-ws-server-echo.c"

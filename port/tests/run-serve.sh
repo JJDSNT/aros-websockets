@@ -12,7 +12,7 @@ t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
 for v in ados nix; do
 	flag=; [ $v = nix ] && flag=-nix
 	"$cc" -O2 -Wall $flag -I"$sdk/include" -I"$sdk/include/mbedtls-lws" "$here/lws-serve.c" -o "$t/serve-$v" \
-		-L"$sdk/lib" -lwebsockets -lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lpthread
+		-L"$sdk/lib" -lwebsockets -lnet -lmbedtls-lws -lmbedx509-lws -lmbedcrypto-lws -lz.static -lpthread
 done
 mkdir -p "$t/www/sub" "$t/www/private"
 echo PUBLIC | tee "$t/www/index.html" > "$t/www/sub/index.html"

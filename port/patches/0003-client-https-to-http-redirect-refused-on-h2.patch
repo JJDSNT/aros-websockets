@@ -1,0 +1,55 @@
+From 18eb4f7b652edf515b218583a4f140a677af0a67 Mon Sep 17 00:00:00 2001
+From: Andy Green <andy@warmcat.com>
+Date: Sat, 31 Oct 2026 21:41:45 +0000
+Subject: [PATCH] client: https->http redirect guard reads tls from the network
+ wsi (G-699)
+
+lws refuses a redirect from https to plain http unless the client set
+LCCSCF_ACCEPT_TLS_DOWNGRADE_REDIRECTS, but the check read the use_ssl of
+the wsi interpreting the response.  Over h2 that is the stream, whose
+use_ssl is 0, since tls belongs to the network connection: so over h2
+every downgrade redirect was followed, as if the flag were set, and
+headers the app appends went with it in cleartext.
+
+Read it from the network wsi, as the two other "is this request on tls"
+checks in this file already do.  The redirect credential checks
+(lws_client_redirect_creds_ok(), lws_client_redirect_info()) use the
+resolved redirect's tls and wsi->flags, which the h2 / h3 stream
+migration copies, so they were not affected.
+
+Fence: http-client-redirect-downgrade (default alpn, so h2),
+-downgrade-h1 and -downgrade-h3 dial minimal-http-client's redirect
+fixture over tls with no credentials; its 302 to plain http must be
+refused (exit 3).  Before the fix the h2 one followed it and exited 0.
+h1 and h3 refused it already (an h3 client's first stream is the wsi
+that made the connection and keeps its use_ssl), so they fence the
+other paths.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lib/sansio/http/client/client-http.c | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/lib/sansio/http/client/client-http.c b/lib/sansio/http/client/client-http.c
+index d849f68..f59e18a 100644
+--- a/lib/sansio/http/client/client-http.c
++++ b/lib/sansio/http/client/client-http.c
+@@ -1893,8 +1893,13 @@ lws_client_interpret_server_handshake(struct lws *wsi)
+ 		}
+ 
+ #if defined(LWS_WITH_TLS)
+-		if ((wsi->use_ssl & LCCSCF_USE_SSL) && !redir->ssl &&
+-		     !(wsi->flags & LCCSCF_ACCEPT_TLS_DOWNGRADE_REDIRECTS)) {
++		/*
++		 * The tls is the network connection's: an h2 or h3 stream's
++		 * own use_ssl is 0
++		 */
++		if ((lws_get_network_wsi(wsi)->use_ssl & LCCSCF_USE_SSL) &&
++		    !redir->ssl &&
++		    !(wsi->flags & LCCSCF_ACCEPT_TLS_DOWNGRADE_REDIRECTS)) {
+ 			cce = "HS: Redirect attempted SSL downgrade";
+ 			goto bail3_l;
+ 		}
+-- 
+2.43.0
+

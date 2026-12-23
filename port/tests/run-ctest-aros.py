@@ -26,7 +26,7 @@ import argparse, concurrent.futures, json, os, re, shutil, subprocess, sys, time
 here = os.path.dirname(os.path.abspath(__file__))
 repo = os.path.dirname(os.path.dirname(here))
 work = os.path.join(repo, ".work")
-build = os.path.join(work, "build-x86_64-ex")
+build = os.environ.get("LWS_BUILD_DIR") or os.path.join(work, "build-x86_64-ex")
 
 
 def quote(a):
@@ -40,7 +40,7 @@ def test_dir(test, graph):
     while "parent" in node:
         node = graph["nodes"][node["parent"]]
     cml = graph["files"][node["file"]]
-    src = os.path.realpath(os.path.join(work, "lws-5.1.0"))
+    src = os.path.realpath(os.environ.get("LWS_SRC_DIR") or os.path.join(work, "lws-5.1.0"))
     return os.path.join(build, os.path.relpath(os.path.dirname(os.path.realpath(cml)), src))
 
 

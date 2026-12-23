@@ -12,9 +12,10 @@ ABI freeze is implied.
 
     x86_64-aros-gcc -I$SDK/include -I$SDK/include/mbedtls-lws prog.c -o prog \
         -L$SDK/lib -lwebsockets -lnet -lmbedtls-lws -lmbedx509-lws \
-        -lmbedcrypto-lws -lpthread
+        -lmbedcrypto-lws -lz.static -lpthread
 
-`-lnet` opens bsdsocket.library for the program. `pkg-config --static
+`-lnet` opens bsdsocket.library for the program. `-lz.static` is the AROS SDK's
+zlib, needed only if you use permessage-deflate (about 90 KB more). `pkg-config --static
 libwebsockets` and CMake's `find_package(libwebsockets)` are installed as well.
 
 The `-lws` archives are the AROS port of mbedTLS built with TLS client and
@@ -53,6 +54,21 @@ If your program names files the Unix way (`./file`, `/volume/file`), add
 - Name resolution goes through AROSTCP's `getaddrinfo()` and blocks the
   service loop while it runs.
 - Not built: HTTP/3 and QUIC, spawn and CGI.
+
+## Worth knowing on any system
+
+These are lws' own rules, the same on Linux.
+
+- MQTT: the ping that keeps a connection alive follows
+  `retry_and_idle_policy` (300 s by default), not `keep_alive`. Set
+  `secs_since_valid_ping` below `keep_alive`, or the broker drops an idle client.
+- HTTP client: lws waits 30 s for a response to begin, and sets no limit once it
+  has begun. Keep a deadline of your own, with `lws_sul_schedule()`: checking the
+  clock around `lws_service()` is not enough, because it may sleep past it.
+- Send large WebSocket messages in fragments. lws closes the connection when
+  more than 2 MB is waiting for the socket.
+- `host` in the client connect info is sent as it is: add `:port` when the port
+  is not the usual one.
 
 Known AROS defects that affect programs (clock steps of ~5 ms, hosted clock
 on local time, 32-bit `time_t`) are tracked in the

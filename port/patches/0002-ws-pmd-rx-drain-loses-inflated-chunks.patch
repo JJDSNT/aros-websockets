@@ -1,0 +1,43 @@
+From 50df913941fc757699c2b1d26c173886d9ebda9c Mon Sep 17 00:00:00 2001
+From: Joerg Wendel <wendel@dev-hub-1.id1.de>
+Date: Tue, 24 Nov 2026 15:40:39 +0000
+Subject: [PATCH] ws: pmd: rx drain loses inflated chunks since C-732
+
+Since da17ce63a ("ws: pmd: C-732: the end of the peer's deflate stream
+ends its message"), a ws server with permessage-deflate silently drops
+whole inflated chunks of large client messages: the message arrives short
+by multiples of 1024 bytes (PMD_RX_BUF_PWR2) at varying offsets, with
+first / final fragment looking normal.
+
+lws_parse_ws()'s bulk path inflates and delivers one chunk, the ext
+reports PMDR_HAS_PENDING, and lws_ws_rx_sm() is called with
+ALREADY_PROCESSED_IGNORE_CHAR | ALREADY_PROCESSED_NO_CB.  The
+UNTIL_EXHAUSTED drain entry added by C-732 takes the wsi off the draining
+list and sets the local rx_draining_ext before going to drain_extension,
+but after the ext callback only the wsi flag, just cleared, was checked to
+lift NO_CB, so the next drained chunk never reached the callback.
+
+https://github.com/warmcat/libwebsockets/issues/3694
+---
+ lib/sansio/ws/ops-ws.c | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/lib/sansio/ws/ops-ws.c b/lib/sansio/ws/ops-ws.c
+index add10cdae5..0fa62bd879 100644
+--- a/lib/sansio/ws/ops-ws.c
++++ b/lib/sansio/ws/ops-ws.c
+@@ -884,7 +884,13 @@ lws_ws_rx_sm(struct lws *wsi, char already_processed, unsigned char c)
+ 			n = lws_ext_cb_active(wsi, LWS_EXT_CB_PAYLOAD_RX, &pmdrx, 0);
+ 			lwsl_debug("%s: ext says %d / ebuf.len %d\n", __func__,
+ 				   n, pmdrx.eb_out.len);
+-			if (wsi->ws->rx_draining_ext)
++			/*
++			 * A drain entry already took us off the draining list,
++			 * so wsi->ws->rx_draining_ext alone no longer says we
++			 * are draining: without the local flag, inflated output
++			 * reached here from the bulk path with NO_CB was lost
++			 */
++			if (rx_draining_ext || wsi->ws->rx_draining_ext)
+ 				already_processed &= (char)~ALREADY_PROCESSED_NO_CB;
+ #endif
+ 

@@ -13,7 +13,7 @@ here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
 repo=$(dirname "$(dirname "$here")")
 work="$repo/.work"
 name=${1:?run name}
-bin="$work/build-x86_64/examples/lws-peer"
+bin="${LWS_BUILD_DIR:-$work/build-x86_64}/examples/lws-peer"
 lib="$work/peer-lib"
 [ -d "$lib/websockets" ] || { echo "unpack the websockets wheel into $lib" >&2; exit 2; }
 certs="$work/runs/$name.certs"
