@@ -4,6 +4,7 @@ server: slow, silent and stalled clients, clients that leave half way, more
 connections than fit, against lws-limits. While others stall, a well behaved
 client has to be served.
 load: many connections, and the memory they leave.
+buffers: the send buffer of a connection alone and with others.
 client: the WebSocket server for "lws-limits client"; each path fails its way.
 """
 import base64
@@ -149,12 +150,25 @@ def leave(s, reset):
     s.close()
 
 
+def run_buffers():
+    """what a connection may hold unsent: the stack's size or the port's"""
+    def size():
+        return int(re.search(rb"sndbuf=(\d+)", get("/stat")[1])[1])
+    first = size()
+    held = [socket.create_connection((host, port), 10) for _ in range(12)]
+    time.sleep(1)
+    print(f"sndbuf alone={first} with_12_more={size()}", flush=True)
+    [s.close() for s in held]
+
+
 def run_load():
-    """320 connections, 40 at once, three times, with the memory after each"""
+    """320 connections, 40 at once, six times, with the memory after each.
+    The stack may keep what it took (AROSTCP: up to 4 MB); what counts is that
+    it does not go on growing. run-limits.sh checks the program's own part."""
     size = len(get("/big.bin")[1])
     free0 = stat()[1]
     left = []
-    for r in range(3):
+    for r in range(6):
         errs = []
 
         def run():
@@ -174,14 +188,14 @@ def run_load():
         [t.join() for t in ts]
         check(f"load {r + 1}: 320 connections, 40 at once", not errs and size == 3000000, errs[:2])
         check(f"load {r + 1}: connections all gone", settle(base, 20) is not None)
-        kept = [free0 - stat()[1]]
-        while len(kept) < 6 and kept[-1] > 100:
-            time.sleep(15)
-            kept.append(free0 - stat()[1])
-        left.append(kept[-1])
-        print(f"     KB not back, each 15 s: {kept}", flush=True)
+        time.sleep(3)
+        left.append(free0 - stat()[1])
     if free0:
-        check("memory: more load keeps no more", left[2] - left[0] < 300, f"{left} KB not back")
+        check("memory: no endless growth", max(left[3:]) - max(left[:3]) < 300, f"{left} KB not back after each load")
+        time.sleep(65)  # the stack holds closed connections for a minute
+        end = stat()[1]
+        check("memory: within the stack's 4 MB", free0 - end < 4096, f"{free0 - end} KB not back after a minute")
+        print(f"free at start and end: {free0} {end}", flush=True)
 
 
 for _ in range(100):
@@ -192,6 +206,10 @@ for _ in range(100):
         time.sleep(0.5)
 get("/big.bin")
 base, free0, _ = stat()
+if sys.argv[1] == "buffers":
+    run_buffers()
+    get("/quit")
+    sys.exit(0)
 if sys.argv[1] == "load":
     run_load()
     get("/quit")

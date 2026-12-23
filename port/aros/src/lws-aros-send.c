@@ -16,30 +16,48 @@
  * connections stall. A socket may hold 128 KB of unsent data by default (16 KB
  * on m68k, with a pool of 1 MB), so some 32 slow peers are enough. Once a
  * context has more than a few connections, new ones get a smaller buffer.
+ * The numbers fit AROSTCP's defaults of today, not a limit of lws: a program
+ * sets its own with lws_aros_set_send_buffer(), a build with the macros.
  */
 #include <errno.h>
+#include <lws_aros.h>
 #include <lws_aros_send.h>
 
 #define PIECE	4096
-#define ROOMY	8	/* connections that keep the stack's own size */
-#if defined(__mc68000__)
-#define SMALL	8192
-#else
-#define SMALL	16384
+
+#if !defined(LWS_AROS_SNDBUF_CONNECTIONS)
+#define LWS_AROS_SNDBUF_CONNECTIONS	8
 #endif
+#if !defined(LWS_AROS_SNDBUF_BYTES)
+#if defined(__mc68000__)
+#define LWS_AROS_SNDBUF_BYTES	8192
+#else
+#define LWS_AROS_SNDBUF_BYTES	16384
+#endif
+#endif
+
+static unsigned int roomy = LWS_AROS_SNDBUF_CONNECTIONS;
+static unsigned int small = LWS_AROS_SNDBUF_BYTES;
 
 /* for poll(): the stack was short of buffers since the last call */
 volatile int lws_aros_nobufs;
 
 void
+lws_aros_set_send_buffer(unsigned int connections, unsigned int bytes)
+{
+	roomy = connections;
+	small = bytes;
+}
+
+void
 lws_aros_send_init(int fd, unsigned int others)
 {
-	int low = PIECE, small = SMALL;
+	int low = PIECE, size = (int)small;
 
 	(void)setsockopt(fd, SOL_SOCKET, SO_SNDLOWAT, (void *)&low, sizeof(low));
-	if (others > ROOMY)
-		(void)setsockopt(fd, SOL_SOCKET, SO_SNDBUF, (void *)&small,
-				 sizeof(small));
+	if (size && others > roomy)
+		(void)setsockopt(fd, SOL_SOCKET, SO_SNDBUF, (void *)&size,
+				 sizeof(size));
 }
 
 ssize_t

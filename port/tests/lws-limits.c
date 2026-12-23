@@ -3,13 +3,15 @@
  *
  *   lws-limits server PORT ORIGIN [CERT KEY]
  *       files from ORIGIN; /post reads a body; /stat answers "live=N ws=M
- *       free=K" (connections lws holds, WebSockets among them, free KiB); /quit. WebSocket:
+ *       free=K sndbuf=B" (connections lws holds, WebSockets among them, free KiB,
+ *       SO_SNDBUF of this connection); /quit. WebSocket:
  *       "flood" sends 16 KiB messages without end, "sink" only receives.
  *       At most 120 descriptors.
  *   lws-limits client ADDRESS PORT
  *       one WebSocket connection after another to /1, /2 ... /6, each ended by
  *       the other side's misbehaviour; prints how and after how long.
  * Limits: 5 s for each step (or LWS_LIMIT), ping after 3 s of silence, hang up after 8 s.
+ * LWS_SNDBUF=CONNECTIONS,BYTES calls lws_aros_set_send_buffer().
  */
 #include <libwebsockets.h>
 #include <stdio.h>
@@ -17,6 +19,8 @@
 #include <string.h>
 #ifdef __AROS__
 #include <proto/exec.h>
+#include <proto/bsdsocket.h>
+#include <lws_aros.h>
 #define FREE_K() ((long)(AvailMem(MEMF_ANY) / 1024))
 #else
 #define FREE_K() 0L
@@ -27,6 +31,16 @@ static size_t got;
 static char why[80];
 
 struct pss { char kind; };
+
+static int
+sndbuf(struct lws *wsi)
+{
+	int size = 0;
+	socklen_t len = sizeof size;
+
+	getsockopt(lws_get_socket_fd(wsi), SOL_SOCKET, SO_SNDBUF, (void *)&size, &len);
+	return size;
+}
 
 static int
 answer(struct lws *wsi, const char *text)
@@ -64,7 +78,7 @@ cb(struct lws *wsi, enum lws_callback_reasons reason, void *user, void *in, size
 		if (p->kind == 'p')
 			return 0;
 		if (p->kind == 's' || p->kind == 'q') {
-			lws_snprintf(text, sizeof text, "live=%d ws=%d free=%ld\n", live, ws, FREE_K());
+			lws_snprintf(text, sizeof text, "live=%d ws=%d free=%ld sndbuf=%d\n", live, ws, FREE_K(), sndbuf(wsi));
 			return answer(wsi, text);
 		}
 		break;
@@ -146,6 +160,14 @@ main(int argc, const char **argv)
 	info.timeout_secs = info.connect_timeout_secs = info.timeout_secs_ah_idle = (unsigned int)n;
 	info.keepalive_timeout = 5;
 	info.retry_and_idle_policy = &idle;
+#if defined(__AROS__)
+	if (getenv("LWS_SNDBUF")) {
+		unsigned int conns, bytes;
+
+		if (sscanf(getenv("LWS_SNDBUF"), "%u,%u", &conns, &bytes) == 2)
+			lws_aros_set_send_buffer(conns, bytes);
+	}
+#endif
 	if (!strcmp(argv[1], "server")) {
 		for (n = 0; n < 4; n++) {
 			m[n].mount_next = n < 3 ? &m[n + 1] : NULL;
