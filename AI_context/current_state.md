@@ -13,9 +13,13 @@ Direction approved: comprehensive libwebsockets port for AROS, static link libra
 
 **Pending, outside the acceptance: W0 qualification on m68k.** Built and partly run on 2026-12-23; see W1.
 
-## W1: ready for the owner's review
+## W2: in progress
 
-Work done and qualified on hosted x86_64; not accepted yet. [ISSUE-0002](issues/ISSUE-0002.md) for progress and open items, [W1-evidence.md](research/W1-evidence.md) for results and limits, [W1-mbedtls-profile.md](research/W1-mbedtls-profile.md) for the mbedTLS evaluation.
+[ISSUE-0003](issues/ISSUE-0003.md). Resume there.
+
+## W1: accepted 2026-12-23 (hosted x86_64)
+
+[ISSUE-0002](issues/ISSUE-0002.md), [W1-evidence.md](research/W1-evidence.md) for results and limits, [W1-mbedtls-profile.md](research/W1-mbedtls-profile.md) for the mbedTLS evaluation. What stays open is listed in the [roadmap](../docs/roadmap.md#open-after-w1-not-blocking-w2-owner-decision-2026-12-23).
 
 - TLS client and server from the existing AROS mbedTLS port, with a profile of our own and nothing changed in AROS.
 - On m68k the library builds and its protocol code runs big-endian, but only with a test-only seed: the emulated Amiga has no entropy source and lws refuses to start without one.

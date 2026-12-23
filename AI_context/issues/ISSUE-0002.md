@@ -1,6 +1,6 @@
 ---
 id: ISSUE-0002
-status: in-progress
+status: done
 priority: high
 blockers: []
 ---
@@ -29,7 +29,7 @@ Evidence: [W1-evidence.md](../research/W1-evidence.md). Branch `w1-mbedtls-port`
 - [x] Default for `fd_limit_per_thread`, from free memory.
 - [x] Memory: per context and connection, no leak found in lws.
 - [x] m68k: builds; WebSocket, WSS and 40 upstream tests run big-endian with a test-only seed.
-- [ ] Owner review and acceptance of W1.
+- [x] Accepted by the owner on 2026-12-23 for hosted x86_64. The six remaining failures are accepted as classified; m68k qualification stays open and does not block W2.
 
 Open, not needed for W1:
 

@@ -1,6 +1,6 @@
 # W1 evidence: static library, SDK, upstream examples and tests
 
-2026-12-23. libwebsockets v5.1.0 (`5f39aa483`), pairs `hosted-x86_64/2026-12-22-d02e9b6ff6-gcc10.5` and `amiga-m68k/2026-12-22-5728b2fb7e-gcc6.5`. Raw results: [w1-evidence](w1-evidence/). Proposed for the owner's acceptance; not accepted yet.
+2026-12-23. libwebsockets v5.1.0 (`5f39aa483`), pairs `hosted-x86_64/2026-12-22-d02e9b6ff6-gcc10.5` and `amiga-m68k/2026-12-22-5728b2fb7e-gcc6.5`. Raw results: [w1-evidence](w1-evidence/). **Accepted by the owner on 2026-12-23 for hosted x86_64.** m68k stays open.
 
 ## Results, hosted x86_64
 

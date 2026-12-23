@@ -39,9 +39,9 @@ unsigned int lws_aros_fd_limit(unsigned int threads, unsigned int own);
 #include <proto/bsdsocket.h>
 
 /*
- * lws' ioctl() calls are all on sockets. posixc's ioctl() passes only FIONBIO
- * and FIONREAD on to bsdsocket.library and answers EINVAL to the interface
- * requests, which getifaddrs.c takes for "buffer too small" until memory runs
+ * lws' ioctl() calls are all on sockets. Through posixc's ioctl(),
+ * AROSTCP answers only FIONBIO and FIONREAD and gives EINVAL to the interface
+ * requests (AT-M06 in the aros-mdns AROSTCP roadmap), which getifaddrs.c takes for "buffer too small" until memory runs
  * out.
  */
 #include <sys/ioctl.h>
