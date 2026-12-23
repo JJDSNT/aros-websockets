@@ -49,6 +49,46 @@ index cd2134f..e19a2b7 100644
  
  #if defined(LWS_WITH_TLS)
  #include <mbedtls/ssl.h>
+diff --git a/lib/core/context.c b/lib/core/context.c
+index 30d875b..216b91d 100644
+--- a/lib/core/context.c
++++ b/lib/core/context.c
+@@ -1490,12 +1490,25 @@ lws_create_context(const struct lws_context_creation_info *info)
+ 	}
+ #endif
+ 
++#if defined(__AROS__)
++	/*
++	 * Descriptor numbers are system-wide and there is no process limit, so
++	 * the tables can't be indexed by number: always size them to a count
++	 */
++	context->max_fds = (unsigned int)INT_MAX;
++	if (!lpf)
++		lpf = lws_aros_fd_limit(context->count_threads,
++					LWS_FD_LIMIT_PER_THREAD_MIN);
++	lwsl_cx_info(context, "fd limit per thread %u (%s)", lpf,
++		     info->fd_limit_per_thread ? "set" : "from free memory");
++#endif
++
+ 	/*
+ 	 * deal with any max_fds override, if it's reducing (setting it to
+ 	 * more than ulimit -n is meaningless).  The platform init will
+ 	 * figure out what if this is something it can deal with.
+ 	 */
+-	if (info->fd_limit_per_thread) {
++	if (lpf) {
+ 		unsigned int mf = lpf * context->count_threads;
+ 
+ 		if (mf < context->max_fds) {
+@@ -1595,7 +1608,7 @@ lws_create_context(const struct lws_context_creation_info *info)
+ #endif
+ #endif
+ 
+-	if (info->fd_limit_per_thread)
++	if (lpf)
+ 		context->fd_limit_per_thread = lpf;
+ 	else
+ 		if (context->count_threads)
 diff --git a/lib/core/private-lib-core.h b/lib/core/private-lib-core.h
 index 0e5bd01..f6e6d15 100644
 --- a/lib/core/private-lib-core.h
@@ -76,9 +116,27 @@ index 2700c79..3eebac3 100644
  	char s[100];
  	int n;
 diff --git a/lib/misc/cache-ttl/file.c b/lib/misc/cache-ttl/file.c
-index 0237cde..9941f14 100644
+index 0237cde..13ef6ef 100644
 --- a/lib/misc/cache-ttl/file.c
 +++ b/lib/misc/cache-ttl/file.c
+@@ -143,7 +143,7 @@ nsc_lock(const char *lock)
+ 	struct stat s;
+ 	int fd_lock, fd_old, stale;
+ 
+-	fd_lock = open(lock, LWS_O_CREAT | O_EXCL, 0600);
++	fd_lock = open(lock, LWS_O_CREAT | O_EXCL | LWS_O_WRONLY, 0600);
+ 	if (fd_lock < 0 && errno == EEXIST) {
+ 		/*
+ 		 * Judge the age of the lock file we have open, not of whatever
+@@ -161,7 +161,7 @@ nsc_lock(const char *lock)
+ 		if (stale) {
+ 			lwsl_notice("%s: removing stale %s\n", __func__, lock);
+ 			unlink(lock);
+-			fd_lock = open(lock, LWS_O_CREAT | O_EXCL, 0600);
++			fd_lock = open(lock, LWS_O_CREAT | O_EXCL | LWS_O_WRONLY, 0600);
+ 		}
+ 	}
+ 
 @@ -828,9 +828,9 @@ nsc_regen(lws_cache_nscookiejar_t *cache, const char *specific_key_delete,
  	close(ctx.fdt);
  	ctx.fdt = -1;

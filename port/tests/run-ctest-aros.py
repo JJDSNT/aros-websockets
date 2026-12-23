@@ -58,9 +58,13 @@ def plan(test, graph):
         return None, "working-directory"      # never stage a whole tree
     files, args, n = [(wd, "t")], [], 0
     for a in cmd[1:]:
-        if a.startswith("/") and os.path.exists(a):
+        if a.startswith("/") and (os.path.exists(a) or a.startswith(build + "/")):
             if a == wd or a.startswith(wd + "/"):
                 args.append(os.path.relpath(a, wd))
+            elif not os.path.exists(a):
+                # a file for the test to create; AROS would take /home/... for
+                # a volume and wait for someone to insert it
+                args.append(os.path.basename(a))
             else:
                 n += 1
                 files.append((a, "x/%d/%s" % (n, os.path.basename(a))))

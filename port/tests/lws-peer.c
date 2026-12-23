@@ -16,7 +16,8 @@
  *
  * Environment: LWS_PEER_LOG (lws log level), LWS_PEER_FDLIMIT (set
  * fd_limit_per_thread: lws' small lookup scheme, no ceiling on descriptor
- * numbers). Prints one result= line; exits 0 only on success. 60 s deadline.
+ * numbers). Prints one result= line; exits 0 only on success. 60 s deadline;
+ * LWS_PEER_TIMEOUT=S sets it and lws' network timeouts, for slow machines.
  */
 #include <libwebsockets.h>
 #include <stdio.h>
@@ -201,6 +202,7 @@ main(int argc, const char **argv)
 	struct lws_context *context;
 	const char *ca = NULL;
 	lws_usec_t start, deadline;
+	int limit = 60;
 	int client, ok;
 
 	if (argc < 2)
@@ -217,6 +219,11 @@ main(int argc, const char **argv)
 	/* LWS_PEER_FDLIMIT=N: lws' small lookup scheme, fd_limit_per_thread N */
 	if (getenv("LWS_PEER_FDLIMIT"))
 		info.fd_limit_per_thread = (unsigned int)atoi(getenv("LWS_PEER_FDLIMIT"));
+	if (getenv("LWS_PEER_TIMEOUT")) {
+		limit = atoi(getenv("LWS_PEER_TIMEOUT"));
+		info.timeout_secs = info.connect_timeout_secs =
+			info.timeout_secs_ah_idle = (unsigned int)limit;
+	}
 	if (client) {
 		count = atoi(argv[5]);
 		size = atoi(argv[6]);
@@ -281,7 +288,7 @@ main(int argc, const char **argv)
 
 	mem_start = FREE_MEM();
 	start = lws_now_usecs();
-	deadline = start + 60 * LWS_US_PER_SEC;
+	deadline = start + limit * LWS_US_PER_SEC;
 	while (!done && lws_now_usecs() < deadline)
 		if (lws_service(context, 0) < 0)
 			break;

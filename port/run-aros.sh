@@ -14,6 +14,7 @@
 # guest's SYS:out/ is in upper/out.
 #
 # Optional environment:
+#   RUN_MEMSIZE=N   guest memory in MB (default: the image's)
 #   RUN_NET=1       a private network namespace with a tap aros0: host
 #                   192.168.166.1, AROS 192.168.166.2 (AROSTCP eth0 on
 #                   tap.device). No change to the host's network.
@@ -86,7 +87,7 @@ unshare --user --map-current-user --keep-caps --mount $net sh -eu -c '
 		"$run/merged"
 	cd "$run/merged"
 	rc=0
-	timeout "$t" xvfb-run -a boot/linux/AROSBootstrap \
+	timeout "$t" xvfb-run -a boot/linux/AROSBootstrap ${RUN_MEMSIZE:+-m "$RUN_MEMSIZE"} \
 		> "$run/serial.log" 2>&1 || rc=$?
 	cd /
 	umount "$run/merged" 2>/dev/null || umount -l "$run/merged"

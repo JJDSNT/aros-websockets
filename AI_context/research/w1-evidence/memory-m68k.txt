@@ -1,0 +1,5 @@
+cycle 0 tls=0 connections=20 idle=129K open=332K per_connection=10393B after=111K
+cycle 1 tls=0 connections=20 idle=85K open=353K per_connection=13721B after=131K
+cycle 2 tls=0 connections=20 idle=215K open=351K per_connection=6963B after=129K
+cycle 3 tls=0 connections=20 idle=215K open=499K per_connection=14540B after=278K
+result=ok free=67598K

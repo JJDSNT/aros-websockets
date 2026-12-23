@@ -33,6 +33,18 @@ unsigned int if_nametoindex(const char *ifname);
 /* src/lws-aros-path.c */
 void lws_aros_path_clean(char *path);
 
+/* src/lws-aros-fdlimit.c */
+unsigned int lws_aros_fd_limit(unsigned int threads, unsigned int own);
+
 #include <proto/bsdsocket.h>
+
+/*
+ * lws' ioctl() calls are all on sockets. posixc's ioctl() passes only FIONBIO
+ * and FIONREAD on to bsdsocket.library and answers EINVAL to the interface
+ * requests, which getifaddrs.c takes for "buffer too small" until memory runs
+ * out.
+ */
+#include <sys/ioctl.h>
+#define ioctl(fd, req, arg) IoctlSocket(fd, req, (char *)(arg))
 
 #endif

@@ -1,0 +1,39 @@
+ok   9501 404 /secret.txt
+ok   9501 404 //secret.txt
+ok   9501 404 ///secret.txt
+ok   9501 404 /%2fsecret.txt
+ok   9501 404 /%2f%2fsecret.txt
+ok   9501 404 /sub//secret.txt
+ok   9501 404 /sub///secret.txt
+ok   9501 404 /sub/%2f%2fsecret.txt
+LEAK 9501 200 /:secret.txt
+LEAK 9501 200 /%3asecret.txt
+LEAK 9501 200 /SYS:secret.txt
+LEAK 9501 200 /SYS%3asecret.txt
+LEAK 9501 200 /./SYS:secret.txt
+ok   9501 404 /../secret.txt
+ok   9501 404 /%2e%2e/secret.txt
+ok   9501 401 /private/index.html
+LEAK 9501 200 /PRIVATE/index.html
+LEAK 9501 200 /Private/index.html
+ok   9501 404 /sub/%2fPRIVATE/index.html
+ok   9501 401 /private%2findex.html
+ok   9501 200 /index.html public
+ok   9501 200 / public
+ok   9501 200 /sub/index.html public
+FAIL 9501 200 /private/index.html with login
+Traceback (most recent call last):
+  File "~/aros-websockets/port/tests/check-serve.py", line 68, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "~/aros-websockets/port/tests/check-serve.py", line 51, in main
+    status, data = get(host, port, path)
+                   ^^^^^^^^^^^^^^^^^^^^^
+  File "~/aros-websockets/port/tests/check-serve.py", line 15, in get
+    s = socket.create_connection((host, port), timeout=5)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 852, in create_connection
+    raise exceptions[0]
+  File "/usr/lib/python3.12/socket.py", line 837, in create_connection
+    sock.connect(sa)
+ConnectionRefusedError: [Errno 111] Connection refused

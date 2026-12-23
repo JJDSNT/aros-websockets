@@ -1,0 +1,11 @@
+     ~/aros-websockets/.work/sdk-x86_64/lib/libmbedcrypto-lws.a
+     ~/aros-websockets/.work/sdk-x86_64/lib/libmbedtls-lws.a
+     ~/aros-websockets/.work/sdk-x86_64/lib/libmbedx509-lws.a
+PASS link map: only the profile's three archives
+PASS headers match the archives' layout
+PASS another profile's headers refused at compile time
+PASS SDK's own mbedTLS refused at link time
+PASS SDK's mbedcrypto with the profile's others refused at link time
+PASS SDK's mbedx509 with the profile's others refused at link time
+PASS two marked profiles refused at link time
+PASS a consumer of the SDK's own mbedTLS still links

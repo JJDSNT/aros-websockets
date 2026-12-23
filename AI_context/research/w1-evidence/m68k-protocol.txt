@@ -1,0 +1,38 @@
+== tls-mem x86_64
+seed 0
+psa 0
+cert -0x0
+key -0x0
+ca -0x0
+ok TLSv1.3 TLS1-3-CHACHA20-POLY1305-SHA256: 28 ms (client 18, server 9)
+ok TLSv1.2 TLS-ECDHE-ECDSA-WITH-CHACHA20-POLY1305-SHA256: 24 ms (client 15, server 9)
+result=ok
+== tls-mem m68k
+seed 0 at 231 ms
+psa 0 at 311 ms
+cert -0x0 at 471 ms
+key -0x0 at 607 ms
+ca -0x0 at 672 ms
+ok TLSv1.3 TLS1-3-CHACHA20-POLY1305-SHA256: 27210 ms (client 18063, server 9131)
+ok TLSv1.2 TLS-ECDHE-ECDSA-WITH-CHACHA20-POLY1305-SHA256: 26760 ms (client 17819, server 8928)
+result=ok
+== WSS on m68k, all three limits raised
+listening port=9406
+[2026/12/23 01:07:02:7300] E: lws_dir_notify_create: lws_dir_notify not yet implemented natively on this platform
+result=ok role=server connections=1 echoed=2 count=2 elapsed_ms=32346 peak=1 mem_start=69523528 mem_peak=67848720
+result=ok role=client tls=1 established=1 sent=2 matched=2 count=2 size=1024 elapsed_ms=28010
+== timeout_secs and connect_timeout_secs only
+[2026/12/23 01:05:01:8145] N: lws_create_context: LWS: 5.1.0-sai-5f39aa483, MbedTLS-3.6.7 NET CLI SRV H1 H2 WS SS-JSON-POL ConMon IPV6-on
+[2026/12/23 01:05:01:9370] N: created client ssl context for default
+[2026/12/23 01:05:29:7691] N: [wsicli|0|WS/h1/default/127.0.0.1]: lws_tls_server_conn_alpn: wrote ALPN http/1.1 to cache for alpn_peer.test_9406
+[2026/12/23 01:05:29:7924] E: connection error: role transport up failed
+result=fail role=client tls=1 established=0 sent=0 matched=0 count=2 size=1024 elapsed_ms=27848
+[2026/12/23 01:05:29:8076] N: lws_context_destroy: lws_context_destroy: initiated
+== loopback and cancel, m68k
+result=ok established=1 sent=20 matched=20 count=20 size=1000 elapsed_ms=1435
+result=ok established=1 sent=3 matched=3 count=3 size=65000 elapsed_ms=1946
+result=ok wakes=20 count=20 idle_iterations_1s=2 mean_wake_us=1958 worst_wake_us=6213
+== without a seed, m68k
+[2026/12/23 00:42:28:6236] E: lws_plat_init: mbedtls_ctr_drbg_seed() returned 0xffffffcc
+[2026/12/23 00:42:28:6308] E: getentropy() unavailable, errno 5
+result=fail stage=context

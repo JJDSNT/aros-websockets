@@ -1,0 +1,121 @@
+ok   9501 404 /secret.txt
+ok   9501 404 //secret.txt
+ok   9501 404 ///secret.txt
+ok   9501 404 /%2fsecret.txt
+ok   9501 404 /%2f%2fsecret.txt
+ok   9501 404 /sub//secret.txt
+ok   9501 404 /sub///secret.txt
+ok   9501 404 /sub/%2f%2fsecret.txt
+ok   9501 403 /:secret.txt
+ok   9501 403 /%3asecret.txt
+ok   9501 403 /SYS:secret.txt
+ok   9501 403 /SYS%3asecret.txt
+ok   9501 403 /./SYS:secret.txt
+ok   9501 404 /../secret.txt
+ok   9501 404 /%2e%2e/secret.txt
+ok   9501 401 /private/index.html
+ok   9501 403 /PRIVATE/index.html
+ok   9501 403 /Private/index.html
+ok   9501 404 /sub/%2fPRIVATE/index.html
+ok   9501 401 /private%2findex.html
+ok   9501 200 /index.html public
+ok   9501 200 / public
+ok   9501 200 /sub/index.html public
+ok   9501 200 /private/index.html with login
+ok   9502 404 /secret.txt
+ok   9502 404 //secret.txt
+ok   9502 404 ///secret.txt
+ok   9502 404 /%2fsecret.txt
+ok   9502 404 /%2f%2fsecret.txt
+ok   9502 404 /sub//secret.txt
+ok   9502 404 /sub///secret.txt
+ok   9502 404 /sub/%2f%2fsecret.txt
+ok   9502 403 /:secret.txt
+ok   9502 403 /%3asecret.txt
+ok   9502 403 /SYS:secret.txt
+ok   9502 403 /SYS%3asecret.txt
+ok   9502 403 /./SYS:secret.txt
+ok   9502 404 /../secret.txt
+ok   9502 404 /%2e%2e/secret.txt
+ok   9502 401 /private/index.html
+ok   9502 403 /PRIVATE/index.html
+ok   9502 403 /Private/index.html
+ok   9502 404 /sub/%2fPRIVATE/index.html
+ok   9502 401 /private%2findex.html
+ok   9502 200 /index.html public
+ok   9502 200 / public
+ok   9502 200 /sub/index.html public
+ok   9502 200 /private/index.html with login
+ok   9503 404 /secret.txt
+ok   9503 404 //secret.txt
+ok   9503 404 ///secret.txt
+ok   9503 404 /%2fsecret.txt
+ok   9503 404 /%2f%2fsecret.txt
+ok   9503 404 /sub//secret.txt
+ok   9503 404 /sub///secret.txt
+ok   9503 404 /sub/%2f%2fsecret.txt
+ok   9503 403 /:secret.txt
+ok   9503 403 /%3asecret.txt
+ok   9503 403 /SYS:secret.txt
+ok   9503 403 /SYS%3asecret.txt
+ok   9503 403 /./SYS:secret.txt
+ok   9503 404 /../secret.txt
+ok   9503 404 /%2e%2e/secret.txt
+ok   9503 401 /private/index.html
+ok   9503 403 /PRIVATE/index.html
+ok   9503 403 /Private/index.html
+ok   9503 404 /sub/%2fPRIVATE/index.html
+ok   9503 401 /private%2findex.html
+ok   9503 200 /index.html public
+ok   9503 200 / public
+ok   9503 200 /sub/index.html public
+ok   9503 200 /private/index.html with login
+ok   9504 404 /secret.txt
+ok   9504 404 //secret.txt
+ok   9504 404 ///secret.txt
+ok   9504 404 /%2fsecret.txt
+ok   9504 404 /%2f%2fsecret.txt
+ok   9504 404 /sub//secret.txt
+ok   9504 404 /sub///secret.txt
+ok   9504 404 /sub/%2f%2fsecret.txt
+ok   9504 403 /:secret.txt
+ok   9504 403 /%3asecret.txt
+ok   9504 403 /SYS:secret.txt
+ok   9504 403 /SYS%3asecret.txt
+ok   9504 403 /./SYS:secret.txt
+ok   9504 404 /../secret.txt
+ok   9504 404 /%2e%2e/secret.txt
+ok   9504 401 /private/index.html
+ok   9504 403 /PRIVATE/index.html
+ok   9504 403 /Private/index.html
+ok   9504 404 /sub/%2fPRIVATE/index.html
+ok   9504 401 /private%2findex.html
+ok   9504 200 /index.html public
+ok   9504 200 / public
+ok   9504 200 /sub/index.html public
+ok   9504 200 /private/index.html with login
+ok   9505 404 /secret.txt
+ok   9505 404 //secret.txt
+ok   9505 404 ///secret.txt
+ok   9505 404 /%2fsecret.txt
+ok   9505 404 /%2f%2fsecret.txt
+ok   9505 404 /sub//secret.txt
+ok   9505 404 /sub///secret.txt
+ok   9505 404 /sub/%2f%2fsecret.txt
+ok   9505 403 /:secret.txt
+ok   9505 403 /%3asecret.txt
+ok   9505 403 /SYS:secret.txt
+ok   9505 403 /SYS%3asecret.txt
+ok   9505 403 /./SYS:secret.txt
+ok   9505 404 /../secret.txt
+ok   9505 404 /%2e%2e/secret.txt
+ok   9505 401 /private/index.html
+ok   9505 403 /PRIVATE/index.html
+ok   9505 403 /Private/index.html
+ok   9505 404 /sub/%2fPRIVATE/index.html
+ok   9505 401 /private%2findex.html
+ok   9505 200 /index.html public
+ok   9505 200 / public
+ok   9505 200 /sub/index.html public
+ok   9505 200 /private/index.html with login
+result=ok bad=0

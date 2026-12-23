@@ -1,6 +1,7 @@
 #!/bin/sh
 # Reproducible W0/W1 cross-build of upstream libwebsockets for AROS.
-# Usage: port/build-aros.sh [target]   (target: x86_64, the hosted-x86_64 pair)
+# Usage: port/build-aros.sh [target]   (x86_64: the hosted-x86_64 pair; m68k:
+# the amiga-m68k pair)
 # Sources and build trees live in the ignored .work/ directory.
 set -eu
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
@@ -12,6 +13,7 @@ lws_rev=5f39aa483715b813f4d85a692fcb361b5d8d0c1b
 
 case "$target" in
 x86_64) pairlink="$HOME/aros-sdk/hosted-x86_64/current" ;;
+m68k)   pairlink="$HOME/aros-sdk/amiga-m68k/current" ;;
 *) echo "unknown target $target" >&2; exit 2 ;;
 esac
 AROS_PAIR=$(realpath -e "$pairlink"); export AROS_PAIR
@@ -51,11 +53,15 @@ cflags="-I$tls/include/mbedtls-lws -include $compat/include/lws_aros_config.h -I
 -D__CONFIG_ROADSHOW__ -D_GNU_SOURCE=1 -D__BSD_VISIBLE=1 \
 -Wno-error=conversion -Wno-error=sign-conversion -Wno-error=missing-field-initializers"
 
+# the m68k inline library calls of the AROS headers bind registers this way;
+# GCC 6 also reports strict-overflow where it simplified a comparison
+[ "$target" = m68k ] && cflags="$cflags -Wno-volatile-register-var -Wno-error=strict-overflow"
+
 # AROS port layer, compiled with the same flags. Built first so that
 # executables linked inside the lws build (upstream minimal
 # examples, LWS_WITH_MINIMAL_EXAMPLES=ON) find it; merged into
 # libwebsockets.a afterwards.
-bin="$AROS_PAIR/bin/x86_64-aros"
+bin="$AROS_PAIR/bin/$target-aros"
 mkdir -p "$build/aros-compat"
 objs=
 for c in "$compat"/src/*.c; do
