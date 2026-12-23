@@ -13,7 +13,9 @@ Direction approved: comprehensive libwebsockets port for AROS, static link libra
 
 **Pending, outside the acceptance: W0 qualification on m68k.** Built and partly run on 2026-12-23; see W1.
 
-## W2: presented for acceptance (hosted x86_64)
+## W2: accepted 2026-12-23 (hosted x86_64)
+
+**Next: nothing is authorized.** W3 and AT-M07 in AROSTCP each wait for the owner. The [regression strategy](../docs/qualification.md#regression-strategy-owner-2026-12-23) applies from here on.
 
 [ISSUE-0003](issues/ISSUE-0003.md), [W2-evidence.md](research/W2-evidence.md).
 

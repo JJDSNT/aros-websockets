@@ -14,7 +14,7 @@ Decision 2026-12-14: libwebsockets port is the priority; previous Wslay-first re
 
 **Acceptance follows the [qualification principle](qualification.md)** (owner, 2026-12-23): a defect shown to be upstream's at the same revision does not block a gate; it is documented in the [register](upstream-defects.md).
 
-Gate status: **W0 accepted by the owner on 2026-12-15 for hosted x86_64** ([ISSUE-0001](../AI_context/issues/ISSUE-0001.md), [evidence](../AI_context/research/W0-evidence.md)). On m68k the library builds and its protocol code runs since 2026-12-23, with a test-only seed: the emulated Amiga has no entropy source ([W1 evidence](../AI_context/research/W1-evidence.md)). **W1 accepted by the owner on 2026-12-23 for hosted x86_64** ([ISSUE-0002](../AI_context/issues/ISSUE-0002.md), [evidence](../AI_context/research/W1-evidence.md)), with the reuse of the AROS mbedTLS port and the selectable build profiles. **W2 presented for acceptance on 2026-12-23, hosted x86_64** ([ISSUE-0003](../AI_context/issues/ISSUE-0003.md), [evidence](../AI_context/research/W2-evidence.md)). W2 to W6 are not complete.
+Gate status: **W0 accepted by the owner on 2026-12-15 for hosted x86_64** ([ISSUE-0001](../AI_context/issues/ISSUE-0001.md), [evidence](../AI_context/research/W0-evidence.md)). On m68k the library builds and its protocol code runs since 2026-12-23, with a test-only seed: the emulated Amiga has no entropy source ([W1 evidence](../AI_context/research/W1-evidence.md)). **W1 accepted by the owner on 2026-12-23 for hosted x86_64** ([ISSUE-0002](../AI_context/issues/ISSUE-0002.md), [evidence](../AI_context/research/W1-evidence.md)), with the reuse of the AROS mbedTLS port and the selectable build profiles. **W2 accepted by the owner on 2026-12-23 for hosted x86_64** ([ISSUE-0003](../AI_context/issues/ISSUE-0003.md), [evidence](../AI_context/research/W2-evidence.md)). W3 to W6 are not complete.
 
 ### Open after W1, not blocking W2 (owner decision, 2026-12-23)
 
@@ -23,6 +23,17 @@ Gate status: **W0 accepted by the owner on 2026-12-15 for hosted x86_64** ([ISSU
 - **TLS on a 68030:** 27 s for a handshake in the emulator with generic 68000 code. lws' default time limits are too short for it.
 - **AROSTCP:** AT-M06 (`ioctl()` on sockets) and AT-P01 (memory during TIME_WAIT, to investigate) in the [AROSTCP roadmap](https://github.com/JJDSNT/aros-mdns/blob/main/docs/arostcp/roadmap.md).
 - The endianness audit below.
+
+### Open after W2 (owner decision, 2026-12-23)
+
+None of these is authorized to start.
+
+- **m68k** stays unqualified, as after W1.
+- **Endianness audit:** pending, below.
+- **Upstream defects:** LWS-5 is open. The corrections of LWS-1 to 4 and 6 are candidates for upstream; submitting them needs authorization ([register](upstream-defects.md)).
+- **AROSTCP workarounds to remove:** patch 0006, the pause in `poll()` and `lws_aros_set_send_buffer()`, once AT-M07, AT-P02 and AT-P03 are corrected in the stack and lws is qualified again. AT-M07 is the first front.
+- **Residual failure of `ws-server-examples` under overload:** origin undetermined (AT-P04).
+- **Throughput on links with high latency:** calculated, not measured.
 
 ### To decide in W3: `lws_aros.h` in the ABI of the shared library (owner, 2026-12-23)
 

@@ -2,7 +2,7 @@
 
 2026-12-23. libwebsockets `v5.1-stable` at `9710f89f8a` with port patches 0001 to 0006, pairs `hosted-x86_64/2026-12-22-d02e9b6ff6-gcc10.5` and `amiga-m68k/2026-12-22-5728b2fb7e-gcc6.5`. Raw results: [w2-evidence](w2-evidence/). Everything is checked against an independent peer.
 
-**Presented for acceptance on hosted x86_64.** m68k is not qualified.
+**Accepted by the owner on 2026-12-23 for hosted x86_64**, with the limits and open items below. m68k is not qualified.
 
 ## Criteria (owner, 2026-12-23)
 

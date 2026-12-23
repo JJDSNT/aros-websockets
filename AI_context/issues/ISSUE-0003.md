@@ -1,6 +1,6 @@
 ---
 id: ISSUE-0003
-status: in-progress
+status: done
 priority: high
 blockers: []
 ---
@@ -17,7 +17,7 @@ Authorized by the owner on 2026-12-23. Hosted x86_64. Everything is checked agai
 - [x] MQTT client, plain and TLS: QoS 0, 1 and 2, against an independent broker.
 - [x] Limits and failure: slow and stalled peers, disconnection in mid-transfer, memory after load without endless growth or leak (criterion revised by the owner).
 - [x] Evidence write-up: [W2-evidence.md](../research/W2-evidence.md).
-- [ ] Accepted by the owner.
+- [x] Accepted by the owner on 2026-12-23 for hosted x86_64, with the documented limits and open items.
 
 Acceptance follows the [qualification principle](../../docs/qualification.md) (owner, 2026-12-23): upstream defects proven at the same revision are recorded in the [register](../../docs/upstream-defects.md) and do not block.
 
@@ -37,4 +37,4 @@ m68k runs are complementary: they need a test-only seed.
 - The compressed messages that were sometimes corrupted: lws put its own ping into them. An upstream defect (LWS-1), corrected by port patch 0002; Autobahn group 12 passes.
 - Limits, slow readers and memory qualified; upstream defects LWS-2, 3, 4 and 6 corrected (patches 0003 to 0005). Patch 0006 works around AROSTCP's buffer pool. The owner froze it on 2026-12-23: it goes when the stack is corrected (AT-M07, AT-P02 and AT-P03 in the AROSTCP roadmap).
 - Residual failure of `ws-server-examples` under overload: present without patch 0006, origin undetermined, documented and not blocking by the owner's criteria.
-- **Presented for acceptance.** Next, after it: AT-M07 in AROSTCP, with its own authorization.
+- **Accepted and closed on 2026-12-23.** What stays open is in the [roadmap](../../docs/roadmap.md#open-after-w2-owner-decision-2026-12-23). Neither W3 nor AT-M07 in AROSTCP is authorized to start.
