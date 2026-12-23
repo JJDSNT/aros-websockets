@@ -7,6 +7,9 @@
  *   lws-echo client HOST ADDRESS PORT AGENT
  *       ask the fuzzing server how many cases it has, echo each of them, then
  *       ask it for the report
+ *
+ * LWS_ECHO_PING=S: ping a connection S seconds after it last proved valid
+ * (lws' own default is 40 s here), for port/tests/pmd-stress.py.
  */
 #include <libwebsockets.h>
 #include <stdio.h>
@@ -192,6 +195,7 @@ int
 main(int argc, const char **argv)
 {
 	struct lws_context_creation_info info;
+	static lws_retry_bo_t idle;
 	struct lws_context *cx;
 	lws_usec_t until;
 	char path[128];
@@ -203,6 +207,11 @@ main(int argc, const char **argv)
 	memset(&info, 0, sizeof info);
 	info.protocols = protocols;
 	info.pt_serv_buf_size = 32 * 1024;
+	if (getenv("LWS_ECHO_PING")) {
+		idle.secs_since_valid_ping = (uint16_t)atoi(getenv("LWS_ECHO_PING"));
+		idle.secs_since_valid_hangup = (uint16_t)(idle.secs_since_valid_ping + 30);
+		info.retry_and_idle_policy = &idle;
+	}
 	info.options = LWS_SERVER_OPTION_VALIDATE_UTF8;
 
 	if (!strcmp(argv[1], "server")) {

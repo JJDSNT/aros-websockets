@@ -1,0 +1,30 @@
+ws: a control frame is not part of a deflate drain it goes out in
+
+Port patch, not from upstream; still present in upstream's main on 2026-12-23.
+
+While permessage-deflate still has output of a message to send, lws_write()
+turned whatever came next into a CONTINUATION of it. A PING from the validity
+timer comes just so: its 8 byte payload was deflated into the message, which
+arrived 8 bytes longer, or cut in two. The check is port/tests/pmd-stress.py
+against lws-echo with LWS_ECHO_PING=1, on Linux as on AROS.
+
+diff --git a/lib/sansio/ws/ops-ws.c b/lib/sansio/ws/ops-ws.c
+index db2ed9b..ac3bced 100644
+--- a/lib/sansio/ws/ops-ws.c
++++ b/lib/sansio/ws/ops-ws.c
+@@ -1928,7 +1928,14 @@ rops_write_role_protocol_ws(struct lws *wsi, unsigned char *buf, size_t len,
+ 
+ 	// lwsl_err("%s: wp 0x%x len %d\n", __func__, *wp, (int)len);
+ #if !defined(LWS_WITHOUT_EXTENSIONS)
+-	if (wsi->ws->tx_draining_ext) {
++	/*
++	 * A control frame may go out between the fragments of a drain, but it is
++	 * no part of it: taken for one, its payload went into the message
++	 */
++	if (wsi->ws->tx_draining_ext &&
++	    ((*wp) & 0x1f) != LWS_WRITE_PING &&
++	    ((*wp) & 0x1f) != LWS_WRITE_PONG &&
++	    ((*wp) & 0x1f) != LWS_WRITE_CLOSE) {
+ 		lws_remove_wsi_from_tx_draining_ext_list(wsi);
+ 
+ 		wpt = *wp;
