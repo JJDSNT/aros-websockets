@@ -37,8 +37,8 @@ cflags="-include $compat/include/lws_aros_config.h -I$compat/include \
 -D__CONFIG_ROADSHOW__ -D_GNU_SOURCE=1 -D__BSD_VISIBLE=1 \
 -Wno-error=conversion -Wno-error=sign-conversion -Wno-error=missing-field-initializers"
 
-# AROS port layer, compiled with the same flags. Built first as its own
-# archive so that executables linked inside the lws build (upstream minimal
+# AROS port layer, compiled with the same flags. Built first so that
+# executables linked inside the lws build (upstream minimal
 # examples, LWS_WITH_MINIMAL_EXAMPLES=ON) find it; merged into
 # libwebsockets.a afterwards.
 bin="$AROS_PAIR/bin/x86_64-aros"
@@ -49,15 +49,21 @@ for c in "$compat"/src/*.c; do
 	"$bin-gcc" $cflags -O2 -Wall -Werror -c "$c" -o "$o"
 	objs="$objs $o"
 done
-rm -f "$build/aros-compat/libaroscompat.a"
-"$bin-ar" rcs "$build/aros-compat/libaroscompat.a" $objs
-syslibs="-L$build/aros-compat -laroscompat -lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread"
+# The port objects go on every executable's link line as objects, not from an
+# archive: otherwise mbedtls_net_init() comes from the SDK's mbedtls_net_aros.o,
+# which defines SocketBase, and libnet's autoinit that opens bsdsocket is never
+# linked (AROS-MBEDTLS-1): SocketBase stays NULL and the first socket call faults.
+# -lnet follows them at once, before the mbedTLS archives lws adds, so that
+# SocketBase is libnet's and not mbedtls_net_aros.o's (which would also bring
+# a second mbedtls_net_init).
+syslibs="-lnet -lmbedtls -lmbedx509 -lmbedcrypto -lpthread"
 
 cmake -S "$src" -B "$build" -G Ninja \
 	-DCMAKE_TOOLCHAIN_FILE="$here/cmake/aros-$target.cmake" \
 	-DCMAKE_BUILD_TYPE=Release \
 	-DCMAKE_C_FLAGS="$cflags" \
 	-DCMAKE_C_STANDARD_LIBRARIES="$syslibs" \
+	-DCMAKE_EXE_LINKER_FLAGS="$objs -lnet" \
 	-DLWS_WITH_SHARED=OFF -DLWS_WITH_STATIC=ON \
 	-DLWS_WITHOUT_TESTAPPS=ON -DLWS_WITH_MINIMAL_EXAMPLES=OFF \
 	-DLWS_WITH_SSL=ON -DLWS_WITH_MBEDTLS=ON \
@@ -65,7 +71,11 @@ cmake -S "$src" -B "$build" -G Ninja \
 	-DLWS_WITH_STUB=OFF -DUNIX=ON \
 	-DLWS_HAVE_STRERROR=1 -DLWS_WITH_SYS_ASYNC_DNS=OFF \
 	${LWS_EXTRA_CMAKE:-}
-ninja -C "$build" -k 0
+# The library must build; with LWS_WITH_MINIMAL_EXAMPLES=ON some upstream
+# examples need POSIX AROS lacks (fork, socketpair...): counted, not fatal.
+ninja -C "$build" websockets
+ninja -C "$build" -k 0 >"$build/ninja-all.log" 2>&1 ||
+	echo "targets failed: $(grep -c '^FAILED' "$build/ninja-all.log") (see $build/ninja-all.log)"
 
 # The port layer goes into the archive, so consumers link one library
 "$bin-ar" rs "$build/lib/libwebsockets.a" $objs
