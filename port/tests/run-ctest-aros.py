@@ -40,7 +40,8 @@ def test_dir(test, graph):
     while "parent" in node:
         node = graph["nodes"][node["parent"]]
     cml = graph["files"][node["file"]]
-    src = os.path.realpath(os.environ.get("LWS_SRC_DIR") or os.path.join(work, "lws-5.1.0"))
+    cache = open(os.path.join(build, "CMakeCache.txt")).read()
+    src = os.path.realpath(re.search(r"^CMAKE_HOME_DIRECTORY:\w+=(.*)$", cache, re.M)[1])
     return os.path.join(build, os.path.relpath(os.path.dirname(os.path.realpath(cml)), src))
 
 

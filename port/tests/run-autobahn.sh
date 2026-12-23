@@ -42,7 +42,7 @@ fi
 rc=0
 if [ "${AB_LINUX:-0}" = 1 ]; then
 	b="${AB_LINUX_BUILD:-$w/build-linux-ws}"
-	cc -O2 -Wall -I"${AB_LINUX_SRC:-$w/lws-5.1.0}/include" -I"$b/include" "$here/lws-echo.c" -o "$t/lws-echo" \
+	cc -O2 -Wall -I"$(sed -n 's/^CMAKE_HOME_DIRECTORY:[A-Z]*=//p' "$b/CMakeCache.txt")/include" -I"$b/include" "$here/lws-echo.c" -o "$t/lws-echo" \
 		-L"$b/lib" -lwebsockets -lz -lpthread
 	mkdir -p "$w/runs/$name/upper/out"
 	unshare --user --map-current-user --keep-caps --mount --net sh -c '

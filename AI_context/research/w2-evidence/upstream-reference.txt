@@ -1,0 +1,7 @@
+== Linux, unmodified 9710f89f8a: pmd-stress with 1 s pings, then extension offers
+result=fail messages=205 size=65536 got=63210 differs_at=63202 there=b'\x9fp\xfdm\x0e\x00\x00\x00'
+pristine  one offer  HTTP/1.1 101 Switching Protocols ['sec-websocket-extensions: permessage-deflate; client_no_context_takeover; server_no_context_takeover']
+pristine  two plain  CLOSED []
+pristine  2 offers   HTTP/1.1 101 Switching Protocols ['sec-websocket-extensions: permessage-deflate; client_no_context_takeover; server_no_context_takeover']
+pristine  13.7       CLOSED []
+pristine  chrome     HTTP/1.1 101 Switching Protocols ['sec-websocket-extensions: permessage-deflate']

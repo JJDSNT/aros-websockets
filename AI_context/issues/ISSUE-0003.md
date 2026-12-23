@@ -13,10 +13,12 @@ Authorized by the owner on 2026-12-23. Hosted x86_64. Everything is checked agai
 - [x] HTTP and HTTPS server: HTTP/1.1 and HTTP/2, files, ranges and conditional requests, POST, concurrent clients, large bodies intact.
 - [x] HTTP and HTTPS client: the same against another server; redirects, wrong name and wrong CA refused.
 - [x] SSE server: events in order, a client that goes away, several at once.
-- [ ] WS and WSS: the Autobahn conformance suite, client and server, or an equivalent if it cannot be run here.
+- [x] WS and WSS: the Autobahn conformance suite, client and server (over WS; WSS with `run-net.sh`). Two failures, both upstream's: 2.10 and, on the server, 13.7.
 - [x] MQTT client, plain and TLS: QoS 0, 1 and 2, against an independent broker.
 - [ ] Limits and failure: slow and stalled peers, disconnection in mid-transfer, memory back after load.
 - [ ] Evidence write-up (W2-evidence.md).
+
+Acceptance follows the [qualification principle](../../docs/qualification.md) (owner, 2026-12-23): upstream defects proven at the same revision are recorded in the [register](../../docs/upstream-defects.md) and do not block.
 
 m68k runs are complementary: they need a test-only seed.
 
@@ -30,4 +32,6 @@ m68k runs are complementary: they need a test-only seed.
 - Upstream api-tests with ranges and MQTT, before extensions were turned on: 145 pass, the same 6 fail as in W1.
 - Three upstream defects of v5.1.0, all reproduced on Linux and all fixed in its `v5.1-stable` branch: inflated data lost in large compressed messages (patch 0002), an https to http redirect followed over h2 (patch 0003), and the h2 redirect loop. So is the `on immortal stream` log for each SSE event.
 - `v5.1-stable` at `9710f89f8a` evaluated on AROS: port patch 0001 applies unchanged; http client 49 of 49 ([results](../research/w2-evidence/http-client-stable.txt)), http server 46 of 46 ([results](../research/w2-evidence/http-server-stable.txt)), MQTT, WS and WSS pass. The api-tests are running. Moving to it is the owner's decision.
-- Open: compressed 128 KB messages sent in several fragments are sometimes corrupted (Autobahn 12.2.10 and 12.2.15 to 12.2.18). Also on Linux with `v5.1-stable`, so not from the port. Whether it is lws or the way `lws-echo.c` sends is not known yet. Groups 12.3 to 13 have to be judged again after that.
+- **Base changed to `9710f89f8a` with the owner's authorization**, requalified with no regression: [W2-baseline.md](../research/W2-baseline.md). Patch numbers above are those of the old base.
+- The compressed messages that were sometimes corrupted: lws put its own ping into them. An upstream defect (LWS-1), corrected by port patch 0002; Autobahn group 12 passes.
+- Next: slow and stalled peers, disconnection in mid-transfer, memory after load.

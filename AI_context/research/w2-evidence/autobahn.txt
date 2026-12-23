@@ -1,0 +1,105 @@
+== AROS s1
+result=ok role=server
+cases=247 FAILED=1 INFORMATIONAL=3 NON-STRICT=1 OK=242
+   2.5 OK FAILED BY CLIENT
+   2.10 FAILED OK
+   3.5 OK FAILED BY CLIENT
+   3.6 OK FAILED BY CLIENT
+   3.7 OK FAILED BY CLIENT
+   7.3.6 OK FAILED BY CLIENT
+== AROS c1
+result=ok role=client cases=247 unfinished=0
+cases=247 FAILED=1 INFORMATIONAL=3 NON-STRICT=9 OK=234
+   2.10 FAILED OK
+== AROS s9
+result=ok role=server
+cases=54 OK=54
+== AROS c9
+result=ok role=client cases=54 unfinished=0
+cases=54 OK=54
+== AROS s12
+cases=54 OK=54
+== AROS c12b
+result=ok role=client cases=36 unfinished=0
+cases=36 OK=36
+== AROS s12b
+result=ok role=server
+cases=36 OK=36
+== AROS s13
+result=ok role=server
+cases=72 OK=72
+== AROS c13
+result=ok role=client cases=72 unfinished=0
+cases=72 OK=72
+== AROS s13b
+result=ok role=server
+cases=54 FAILED=18 OK=36
+   13.7.1 FAILED FAILED
+   13.7.2 FAILED FAILED
+   13.7.3 FAILED FAILED
+   13.7.4 FAILED FAILED
+   13.7.5 FAILED FAILED
+   13.7.6 FAILED FAILED
+   13.7.7 FAILED FAILED
+   13.7.8 FAILED FAILED
+   13.7.9 FAILED FAILED
+   13.7.10 FAILED FAILED
+   13.7.11 FAILED FAILED
+   13.7.12 FAILED FAILED
+   13.7.13 FAILED FAILED
+   13.7.14 FAILED FAILED
+   13.7.15 FAILED FAILED
+   13.7.16 FAILED FAILED
+   13.7.17 FAILED FAILED
+   13.7.18 FAILED FAILED
+== AROS c13b
+result=ok role=client cases=54 unfinished=0
+cases=54 OK=54
+== AROS client 12.1
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+12.1 rc=0
+== AROS client 12.2
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+12.2 rc=0
+== AROS client 12.3
+result=ok role=client cases=18 unfinished=0
+cases=18 OK=18
+12.3 rc=0
+== Linux, unmodified 9710f89f8a, server: 2, 3, 7, 13.7
+result=ok role=server
+cases=73 FAILED=19 INFORMATIONAL=3 OK=51
+   2.5 OK FAILED BY CLIENT
+   2.10 FAILED OK
+   3.2 OK FAILED BY CLIENT
+   3.5 OK FAILED BY CLIENT
+   3.6 OK FAILED BY CLIENT
+   3.7 OK FAILED BY CLIENT
+   7.3.6 OK FAILED BY CLIENT
+   13.7.1 FAILED FAILED
+   13.7.2 FAILED FAILED
+   13.7.3 FAILED FAILED
+   13.7.4 FAILED FAILED
+   13.7.5 FAILED FAILED
+   13.7.6 FAILED FAILED
+   13.7.7 FAILED FAILED
+   13.7.8 FAILED FAILED
+   13.7.9 FAILED FAILED
+   13.7.10 FAILED FAILED
+   13.7.11 FAILED FAILED
+   13.7.12 FAILED FAILED
+   13.7.13 FAILED FAILED
+   13.7.14 FAILED FAILED
+   13.7.15 FAILED FAILED
+   13.7.16 FAILED FAILED
+   13.7.17 FAILED FAILED
+   13.7.18 FAILED FAILED
+rc=1
+== Linux, unmodified 9710f89f8a, client: 2, 3, 7, 13.7
+connection error: conn fail: ECONNREFUSED
+connection error: conn fail: ECONNREFUSED
+result=ok role=client cases=73 unfinished=0
+cases=73 FAILED=1 INFORMATIONAL=3 NON-STRICT=2 OK=67
+   2.10 FAILED OK
+rc=1

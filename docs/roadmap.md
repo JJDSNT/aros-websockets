@@ -12,6 +12,8 @@ Decision 2026-12-14: libwebsockets port is the priority; previous Wslay-first re
 | W5 | Security, interoperability, resource measurements and static/shared comparison; upstream contribution packaging |
 | W6 | Final acceptance and benefit assessment against actual consumer needs |
 
+**Acceptance follows the [qualification principle](qualification.md)** (owner, 2026-12-23): a defect shown to be upstream's at the same revision does not block a gate; it is documented in the [register](upstream-defects.md).
+
 Gate status: **W0 accepted by the owner on 2026-12-15 for hosted x86_64** ([ISSUE-0001](../AI_context/issues/ISSUE-0001.md), [evidence](../AI_context/research/W0-evidence.md)). On m68k the library builds and its protocol code runs since 2026-12-23, with a test-only seed: the emulated Amiga has no entropy source ([W1 evidence](../AI_context/research/W1-evidence.md)). **W1 accepted by the owner on 2026-12-23 for hosted x86_64** ([ISSUE-0002](../AI_context/issues/ISSUE-0002.md), [evidence](../AI_context/research/W1-evidence.md)), with the reuse of the AROS mbedTLS port and the selectable build profiles. **W2 in progress** ([ISSUE-0003](../AI_context/issues/ISSUE-0003.md)). W2 to W6 are not complete.
 
 ### Open after W1, not blocking W2 (owner decision, 2026-12-23)

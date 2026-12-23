@@ -1,0 +1,46 @@
+== m68k
+m68k-1798003942: finished in 169s cpu=68030 fpu=0
+ok   as delivered: refuses to run without entropy
+ok   seeded: echo of 1000 bytes
+ok   seeded: echo of 65000 bytes
+ok   seeded: wake-ups between tasks
+ok   seeded: WSS server
+ok   seeded: WSS client, certificate verified
+result=ok wakes=20 count=20 idle_iterations_1s=2 mean_wake_us=2214 worst_wake_us=9530
+result=ok established=1 sent=5 matched=5 count=5 size=65000 elapsed_ms=3294
+result=fail stage=context
+result=ok established=1 sent=10 matched=10 count=10 size=1000 elapsed_ms=432
+result=ok role=client tls=1 established=1 sent=2 matched=2 count=2 size=1024 elapsed_ms=28084
+result=ok role=server connections=1 echoed=2 count=2 elapsed_ms=33015 peak=1 mem_start=69385184 mem_peak=67656784
+== acceptance
+ok   mbedTLS profiles apart (check-tls-link.sh)
+ok   descriptor default, 32 MB
+ok   descriptor default, 64 MB
+ok   served files stay in their mount (run-serve.sh)
+ok   descriptor default, 256 MB
+ok   descriptor default, 1024 MB
+ok   WS and WSS with an independent peer (run-net.sh)
+ok   memory
+cycle 5 tls=0 connections=50 idle=1124K open=1796K per_connection=13762B after=1320K
+cycle 6 tls=0 connections=50 idle=1388K open=1860K per_connection=9666B after=1452K
+cycle 7 tls=0 connections=50 idle=1520K open=2124K per_connection=12369B after=1716K
+result=ok free=243046K
+== wss
+cycle 0 tls=1 connections=50 idle=67K open=4753K per_connection=95969B after=333K
+cycle 1 tls=1 connections=50 idle=0K open=4684K per_connection=95928B after=264K
+cycle 2 tls=1 connections=50 idle=264K open=4948K per_connection=95928B after=528K
+cycle 3 tls=1 connections=50 idle=528K open=5212K per_connection=95928B after=792K
+cycle 4 tls=1 connections=50 idle=792K open=5476K per_connection=95928B after=1056K
+cycle 5 tls=1 connections=50 idle=1056K open=5740K per_connection=95928B after=1320K
+cycle 6 tls=1 connections=50 idle=1320K open=6004K per_connection=95928B after=1584K
+cycle 7 tls=1 connections=50 idle=1584K open=6268K per_connection=95928B after=1848K
+result=ok free=240866K
+== after
+waited 0s: lost=0K free=242756K
+waited 15s: lost=4K free=242752K
+waited 30s: lost=4K free=242752K
+waited 45s: lost=4K free=242752K
+waited 60s: lost=-3691K free=246448K
+waited 75s: lost=-4087K free=246844K
+{'without connections nothing is kept': True, 'WS connection within 16 KB for both ends': True, 'WSS connection within 110 KB for both ends': True, 'at most 400 KB not back after 75 s': True} not back: -1770 KB
+== suite

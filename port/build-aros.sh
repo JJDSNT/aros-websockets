@@ -8,8 +8,9 @@ here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
 repo=$(dirname "$here")
 work="$repo/.work"
 target=${1:-x86_64}
-lws_tag=v5.1.0
-lws_rev=5f39aa483715b813f4d85a692fcb361b5d8d0c1b
+# upstream's v5.1-stable branch (fixes after v5.1.0), pinned to one commit
+lws_tag=v5.1-stable
+lws_rev=9710f89f8afcc63cc133c8cd497481a9d6412939
 
 case "$target" in
 x86_64) pairlink="$HOME/aros-sdk/hosted-x86_64/current" ;;
@@ -18,23 +19,20 @@ m68k)   pairlink="$HOME/aros-sdk/amiga-m68k/current" ;;
 esac
 AROS_PAIR=$(realpath -e "$pairlink"); export AROS_PAIR
 
-src="$work/lws-${lws_tag#v}"
-# LWS_EVAL="DIRECTORY REVISION": build another upstream checkout instead, to
-# evaluate it. Port patches it already contains do not apply and are skipped.
-if [ -n "${LWS_EVAL:-}" ]; then
-	src=${LWS_EVAL% *}; lws_rev=${LWS_EVAL#* }; lws_tag="evaluation"
-fi
+src="$work/lws-$(echo "$lws_rev" | cut -c1-10)"
 if [ ! -d "$src" ]; then
-	git clone -q --depth 1 --branch "$lws_tag" \
-		https://github.com/warmcat/libwebsockets.git "$src"
+	git init -q "$src.new"
+	git -C "$src.new" fetch -q --depth 1 https://github.com/warmcat/libwebsockets.git "$lws_rev"
+	git -C "$src.new" checkout -q --detach FETCH_HEAD
+	mv "$src.new" "$src"
 fi
 [ "$(git -C "$src" rev-parse HEAD)" = "$lws_rev" ] || {
 	echo "$src is not $lws_rev" >&2; exit 1; }
-# Port patches: 0001 is the AROS platform, the others are fixes upstream made
-# after this release
+# Port patches: each one is in the tree already or must apply
 for p in "$here"/patches/*.patch; do
 	[ -e "$p" ] || continue
-	git -C "$src" apply --check "$p" 2>/dev/null && git -C "$src" apply "$p"
+	git -C "$src" apply --check -R "$p" 2>/dev/null || git -C "$src" apply "$p" || {
+		echo "$p does not apply to $src" >&2; exit 1; }
 done
 
 "$HOME/aros-sdk/tools/disk-check.sh" "$work"
