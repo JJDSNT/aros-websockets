@@ -20,7 +20,7 @@ Authorized by the owner on 2026-12-15. Branch `w1-static-sdk`, hosted x86_64.
 - [ ] `port/tests/run-ctest-aros.py`: 13 tests have `.` as working directory. The runner then copies this whole repository, `.work/runs` included, into the stage of the batch, without end. Run `ct2` stopped on this and left 17.8 GB, removed on 2026-12-22. Resolve `.` to the test's own directory before the next run.
 - [ ] Decide on a default for `fd_limit_per_thread` on AROS.
 - [ ] Evidence write-up (W1-evidence.md).
-- [ ] m68k: still blocked (no qualified pair).
+- [ ] m68k: a qualified pair exists since 2026-12-22 (`~/aros-sdk/amiga-m68k/current`); not built with it yet.
 
 ## Owner notes
 

@@ -1,4 +1,4 @@
-# Current state — 2026-12-15 (end of day)
+# Current state — 2026-12-22
 
 Direction approved: comprehensive libwebsockets port for AROS, static link library and native Exec shared library, original API, upstream contribution objective. Express scope W0–W3; W3 is the owner review checkpoint.
 
@@ -11,7 +11,7 @@ Direction approved: comprehensive libwebsockets port for AROS, static link libra
 - No 64-descriptor cap in the port. lws' own ceiling of 2560 descriptor numbers is lifted with `fd_limit_per_thread`.
 - Shared-library audit for W3: 27 mutable globals listed.
 
-**Pending, outside the acceptance: W0 qualification on m68k.** It is blocked until a qualified m68k pair and image exist in `~/aros-sdk`.
+**Pending, outside the acceptance: W0 qualification on m68k.** A qualified pair exists since 2026-12-22 (`~/aros-sdk/amiga-m68k/current`); the port has not been built with it yet.
 
 ## W1 — in progress (authorized 2026-12-15)
 
@@ -19,7 +19,7 @@ See [ISSUE-0002](issues/ISSUE-0002.md) for progress and open items. Resume there
 
 ## W1 inputs recorded at W0 close
 
-Resume from `main` in the worktree `~/aros-websockets-w0-claude` (registered in `~/aros-sdk/WORKSPACES.md`), on a new branch. Inputs already recorded for W1:
+Resume from `main` in `~/aros-websockets`, the only working directory since 2026-12-22 (registered in `~/aros-sdk/WORKSPACES.md`). The hosted pair used so far (`37ec9a91d0`) was discarded: rebuild with `hosted-x86_64/current` and repeat the tests. Inputs already recorded for W1:
 
 - Decide whether the port sets `fd_limit_per_thread` by default on AROS or only documents it (W0 evidence, Descriptors).
 - Clear the 25 conversion warnings (own debt).
