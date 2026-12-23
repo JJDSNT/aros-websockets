@@ -1,0 +1,51 @@
+ok   http index
+ok   http 3 MB intact
+ok   http body without a length
+ok   http empty body
+ok   http 404
+ok   http 10 requests of 3 MB at once
+ok   http upload of 1 MB intact
+ok   http slow server
+ok   http redirect followed
+ok   http redirect not followed when told so
+ok   http redirect loop ends (5 requests)
+ok   http nginx saw HTTP/1.1
+ok   https/1.1 index
+ok   https/1.1 3 MB intact
+ok   https/1.1 body without a length
+ok   https/1.1 empty body
+ok   https/1.1 404
+ok   https/1.1 10 requests of 3 MB at once
+ok   https/1.1 upload of 1 MB intact
+ok   https/1.1 slow server
+ok   https/1.1 redirect followed
+ok   https/1.1 redirect not followed when told so
+ok   https/1.1 redirect loop ends (5 requests)
+ok   https/1.1 nginx saw HTTP/1.1
+ok   h2 index
+ok   h2 3 MB intact
+ok   h2 body without a length
+ok   h2 empty body
+ok   h2 404
+ok   h2 10 requests of 3 MB at once
+ok   h2 upload of 1 MB intact
+ok   h2 slow server
+ok   h2 redirect followed
+ok   h2 redirect not followed when told so
+ok   h2 redirect loop ends (5 requests)
+ok   h2 nginx saw HTTP/2.0
+ok   h2 11 requests over 2 connections
+ok   http to https without a CA is not trusted
+ok   https/1.1 redirect to plain http refused
+ok   h2 redirect to plain http refused
+ok   wrongca: error
+ok   wrongname: error
+ok   refused: error
+ok   short answer: not taken as complete
+ok   never answer: not taken as complete
+ok   stall answer: not taken as complete
+ok   garbage answer: not taken as complete
+ok   60 KB header: an end, no crash
+ok   body ended by the connection
+runs=46 most memory kept after one: 400K
+result=ok bad=0

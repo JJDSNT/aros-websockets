@@ -119,6 +119,7 @@ rm -rf "$sdk"
 cmake --install "$build" --prefix "$sdk" >/dev/null
 # AROS has no <poll.h>; libwebsockets.h includes it (lws-aros-poll.c in the archive)
 cp "$compat/include/poll.h" "$sdk/include/poll.h"
+cp "$compat/include/lws_aros.h" "$sdk/include/lws_aros.h"
 # mbedTLS as one coherent set: archives, headers and the profile they were
 # built with (AROS-MBEDTLS-2), apart from any other mbedTLS in the include
 # path; libwebsockets.h selects that profile on AROS

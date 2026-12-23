@@ -1,0 +1,71 @@
+== builds
+m68k rc=0
+x86_64 rc=0
+x86_64-ex rc=0
+m68k-ex rc=0
+BUILDS-DONE
+== throughput: 1 client MB/s, worst small ms, 3 clients MB/s, worst small ms
+new 8.4 21 9.0 56
+new 8.8 21 9.2 56
+new 9.0 21 9.1 56
+new 9.1 20 9.4 56
+old 8.3 108 9.4 60
+old 8.9 21 8.7 55
+old 9.0 21 9.3 59
+old 9.1 21 9.3 56
+== limits
+-- http ok=12 FAIL=0 result=ok bad=0 result=ok live=-2 
+-- https ok=13 FAIL=0 result=ok bad=0 result=ok live=-2 
+-- client ok=0 FAIL=0 result=ok 
+-- buffers ok=1 FAIL=0 result=ok 
+-- slow ok=0 FAIL=0 result=ok bad=0 result=ok live=-2 
+-- slows ok=0 FAIL=0 result=ok bad=0 result=ok live=-2 
+-- local ok=0 FAIL=0 result=ok bad=0 result=ok bad=0 
+-- load ok=15 FAIL=0 result=ok bad=0 result=ok live=-2 
+-- loads ok=15 FAIL=0 result=ok bad=0 result=ok live=-2 
+== suite
+fail=6 pass=161 skip=57
+fail api-test-client-final-callback 1  [w2i-b000/1.log]
+fail api-test-dir-notify 1  [w2i-b001/0.log]
+fail api-test-ss-endpoint-subst 1  [w2i-b011/2.log]
+fail api-test-stdin-cmdline 1  [w2i-b012/3.log]
+fail api-test-tls-cert-rotate 1  [w2i-b012/8.log]
+fail api-test-ws-server-threads-smp 1  [w2i-b016/0.log]
+== servers and clients
+-- http-server ok=46 FAIL=0 result=ok bad=0
+-- http-client ok=49 FAIL=0 result=ok bad=0
+-- mqtt ok=8 FAIL=0 result=ok
+-- pmd ok=0 FAIL=0 result=ok messages=1733 megabytes=185
+-- m68k ok=6 FAIL=0 result=ok role=server connections=1 echoed=2 count=2 elapsed_ms=33039 peak=1 mem_start=69367760 mem_peak=67638368
+== W1 checks
+ok   mbedTLS profiles apart (check-tls-link.sh)
+ok   descriptor default, 32 MB
+ok   descriptor default, 64 MB
+ok   served files stay in their mount (run-serve.sh)
+ok   descriptor default, 256 MB
+ok   descriptor default, 1024 MB
+ok   WS and WSS with an independent peer (run-net.sh)
+ok   memory
+== autobahn
+-- s1 rc=1 36s cases=247 FAILED=1 INFORMATIONAL=3 OK=243;   2.5 OK FAILED BY CLIENT;   2.10 FAILED OK;   3.2 OK FAILED BY CLIENT;   3.5 OK FAILED BY CLIENT;   3.6 OK FAILED BY CLIENT;   3.7 OK FAILED BY CLIENT;   7.3.6 OK FAILED BY CLIENT;
+-- c1 rc=1 40s cases=247 FAILED=1 INFORMATIONAL=3 NON-STRICT=8 OK=235;   2.10 FAILED OK;
+-- s9 rc=0 55s cases=54 OK=54;
+-- c9 rc=0 69s cases=54 OK=54;
+-- s121 rc=0 92s cases=18 OK=18;
+-- s131 rc=0 162s cases=36 OK=36;
+-- s124 rc=0 131s cases=18 OK=18;
+-- s133 rc=0 172s cases=36 OK=36;
+-- s123 rc=0 309s cases=18 OK=18;
+-- c131 rc=0 179s cases=36 OK=36;
+-- s122 rc=0 425s cases=18 OK=18;
+-- c121 rc=0 103s cases=18 OK=18;
+-- c122 rc=0 447s cases=18 OK=18;
+-- s135 rc=0 227s cases=54 OK=54;
+-- c124 rc=0 112s cases=18 OK=18;
+-- c123 rc=0 277s cases=18 OK=18;
+-- s125 rc=0 291s cases=18 OK=18;
+-- c135 rc=0 153s cases=36 OK=36;
+-- c133 rc=0 147s cases=36 OK=36;
+-- c125 rc=0 292s cases=18 OK=18;
+-- c137 rc=0 73s cases=18 OK=18;
+FINAL-DONE

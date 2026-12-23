@@ -1,0 +1,69 @@
+# ws-server-examples (upstream api-test): 'a client that kept up was closed'. Guests at once, hosted x86_64, 8 cores.
+## d20f8b9, reduction to 16 KB (on) and none (off); 6 at once
+on Completed: PASS;S sent 1209, slow reader had 852;S sent 1909, slow reader had 1786;
+on Completed: PASS;S sent 2080, slow reader had 1796;S sent 923, slow reader had 692;
+on Completed: FAIL;FAIL: phase 13, relay 4: a client that kept up was closed;
+off Completed: PASS;S sent 1201, slow reader had 853;S sent 2143, slow reader had 1722;
+off Completed: PASS;S sent 2101, slow reader had 1756;S sent 2142, slow reader had 1724;
+off Completed: PASS;S sent 2111, slow reader had 1786;S sent 2152, slow reader had 1728;
+on 
+on Completed: FAIL;FAIL: phase 13, relay 4: a client that kept up was closed;
+on Completed: PASS;S sent 1930, slow reader had 1797;S sent 940, slow reader had 792;
+off Completed: PASS;S sent 1142, slow reader had 827;S sent 2174, slow reader had 1756;
+off Completed: PASS;S sent 2064, slow reader had 1787;S sent 2156, slow reader had 1745;
+off Completed: PASS;S sent 2152, slow reader had 1743;S sent 893, slow reader had 660;
+## 16 KB (on) and at least four segments (new); 6 at once, in round 2 with 6 more guests
+on Completed: PASS;S sent 1694, slow reader had 1577;S sent 882, slow reader had 685;
+on Completed: FAIL;FAIL: phase 13, relay 4: a client that kept up was closed;
+on Completed: FAIL;FAIL: phase 13, relay 4: a client that kept up was closed;
+new Completed: PASS;S sent 1869, slow reader had 1563;S sent 1971, slow reader had 1800;
+new Completed: PASS;S sent 1047, slow reader had 865;S sent 1814, slow reader had 1567;
+new Completed: PASS;S sent 1059, slow reader had 883;S sent 1865, slow reader had 1552;
+on S sent 1894, slow reader had 1768;S sent 508, slow reader had 280;
+on Completed: PASS;S sent 1082, slow reader had 862;S sent 1823, slow reader had 1757;
+on 
+new Completed: PASS;S sent 1894, slow reader had 1741;S sent 1940, slow reader had 1766;
+new Completed: FAIL;FAIL: phase 14, relay 4: a client that kept up was closed;S sent 1766, slow reader had 1588;
+new Completed: PASS;S sent 2038, slow reader had 1716;S sent 2041, slow reader had 1780;
+on Completed: PASS;S sent 2018, slow reader had 1792;S sent 824, slow reader had 626;
+on Completed: PASS;S sent 1153, slow reader had 847;S sent 1897, slow reader had 1782;
+on Completed: PASS;S sent 1299, slow reader had 851;S sent 1903, slow reader had 1784;
+new Completed: PASS;S sent 1971, slow reader had 1798;S sent 1991, slow reader had 1670;
+new Completed: PASS;S sent 1106, slow reader had 851;S sent 2046, slow reader had 1730;
+new Completed: PASS;S sent 1977, slow reader had 1799;S sent 2074, slow reader had 1754;
+## no reduction (off) and four segments (new); 10 at once
+ 05:10:00 up 19:06,  0 user,  load average: 3.55, 3.56, 4.18
+== round 1, 10 guests at once
+off Completed: PASS;
+off Completed: PASS;
+off Completed: PASS;
+off Completed: PASS;
+off Completed: FAIL;FAIL: phase 13, relay 4: a client that kept up was closed;
+new Completed: PASS;
+new Completed: PASS;
+new Completed: PASS;
+new Completed: PASS;
+new Completed: PASS;
+ 05:11:51 up 19:08,  0 user,  load average: 4.62, 3.98, 4.27
+== round 2, 10 guests at once
+off Completed: PASS;
+off Completed: PASS;
+off Completed: PASS;
+off Completed: PASS;
+off Completed: PASS;
+new Completed: PASS;
+new Completed: PASS;
+new Completed: FAIL;FAIL: phase 13, relay 4: a client that kept up was closed;
+new Completed: PASS;
+new Completed: PASS;
+== 110 local http clients, and one more connection while none of them reads
+## without patch 0006 (original send()); 10 at once
+== round 1, original send(), 10 at once
+     10 Completed: PASS;
+== round 2, original send(), 10 at once
+     10 Completed: PASS;
+== round 3, original send(), 10 at once
+      1 Completed: FAIL;FAIL: phase 13, relay 4: a client that kept up was closed;
+      1 Completed: FAIL;FAIL: phase 14, relay 4: a client that kept up was closed;
+      8 Completed: PASS;
+PLAIN-DONE

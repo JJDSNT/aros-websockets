@@ -1,0 +1,78 @@
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/loc-a1798012520-old-http/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/loc-a1798012520-free-https/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/ab-server-1798001085/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/fa-s123-1798008976/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/fa-c123-1798008976/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/sc-1798010149/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/sa-1798010149/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/ab-s13b-1798002449/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/load-1798006713/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/tm68-1797998282/work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/fl-slows-1798010262/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/loc-a1798012520-old-https/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/fl2-load-1798011766/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/serve-before/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/fa-s121-1798008976/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/ab-c13-1798001413/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/loc-a1798012520-free-http/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/fa-s131-1798008976/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/hc-1798001834/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/sd-1798010149/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/sb-1798010149/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/fl-slow-1798010262/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/fl2-loads-1798011766/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/loc-a1798012520-new-https/ovl-work/work': Permission denied
+du: cannot read directory '/home/jaime/aros-websockets/.work/runs/loc-a1798012520-new-http/ovl-work/work': Permission denied
+run complete: /home/jaime/aros-websockets/.work/runs/fhs-1798014062/upper/out
+ok   http/1.1 index and protocol version
+ok   http/1.1 3000000 byte file intact
+     6.1 MB/s
+ok   http/1.1 range
+ok   http/1.1 last 500 bytes
+ok   http/1.1 range past the end 416
+ok   http/1.1 HEAD: headers only, length right if given
+ok   http/1.1 If-None-Match gives 304
+ok   http/1.1 missing file 404
+ok   http/1.1 POST of 300000 bytes intact
+ok   http/1.1 chunked POST intact
+ok   http/1.1 50 events in order
+ok   http/1.1 client leaves an event stream
+ok   http/1.1 20 clients at once, files and events
+ok   http/1.1 slow reader
+ok   https/1.1 index and protocol version
+ok   https/1.1 3000000 byte file intact
+     5.8 MB/s
+ok   https/1.1 range
+ok   https/1.1 last 500 bytes
+ok   https/1.1 range past the end 416
+ok   https/1.1 HEAD: headers only, length right if given
+ok   https/1.1 If-None-Match gives 304
+ok   https/1.1 missing file 404
+ok   https/1.1 POST of 300000 bytes intact
+ok   https/1.1 chunked POST intact
+ok   https/1.1 50 events in order
+ok   https/1.1 client leaves an event stream
+ok   https/1.1 20 clients at once, files and events
+ok   https/1.1 slow reader
+ok   h2 index and protocol version
+ok   h2 3000000 byte file intact
+     4.3 MB/s
+ok   h2 range
+ok   h2 last 500 bytes
+ok   h2 range past the end 416
+ok   h2 HEAD: headers only, length right if given
+ok   h2 If-None-Match gives 304
+ok   h2 missing file 404
+ok   h2 POST of 300000 bytes intact
+ok   h2 50 events in order
+ok   h2 client leaves an event stream
+ok   h2 20 clients at once, files and events
+ok   h2 slow reader
+ok   h2 ten requests share a connection
+ok   https with TLS 1.2
+ok   TLS 1.1 refused
+ok   plain http on the https port gives no page
+ok   still serving after all that
+result=ok bad=0
+quit=1 sse_open=12 sse_gone=1 memory_kept=512K
+quit=1 sse_open=24 sse_gone=2 memory_kept=-1800K

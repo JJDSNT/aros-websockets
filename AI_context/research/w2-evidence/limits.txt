@@ -1,0 +1,120 @@
+== http
+     at rest live=1 free=244347K
+ok   client that says nothing: ended by the server  [5.0 to 5.0 s]
+ok   half of the headers: ended by the server  [5.0 to 5.0 s]
+ok   half of a body: ended by the server  [5.0 to 5.0 s]
+ok   client that does not answer pings: ended by the server  [8.0 to 13.0 s]
+ok   one header byte each half second: ended by the server  [5.5 to 5.5 s]
+ok   clients that never read a flood: ended by the server  [after 13.1 s]
+ok   clients that never read a file: ended by the server  [after 30.1 s]
+ok   good client served meanwhile  [147 requests, slowest 0.02 s]
+ok   memory while they stall bounded  [925 KB at most]
+     then live=1
+ok   75 connections reset half way through: all let go  [0.0 s]
+ok   75 connections closed half way through: all let go  [0.5 s]
+ok   160 connections where 120 fit: serves again  [160 connected, back after 0.5 s]
+result=ok bad=0
+result=ok live=-2
+system memory before and after the program: free=246277K free=245107K
+== https
+     at rest live=1 free=244143K
+ok   client that says nothing: ended by the server  [4.4 to 4.4 s]
+ok   half a TLS hello: ended by the server  [4.4 to 4.4 s]
+ok   half of the headers: ended by the server  [4.4 to 4.4 s]
+ok   half of a body: ended by the server  [4.5 to 4.5 s]
+ok   client that does not answer pings: ended by the server  [7.5 to 7.7 s]
+ok   one header byte each half second: ended by the server  [5.5 to 5.5 s]
+ok   clients that never read a flood: ended by the server  [after 13.3 s]
+ok   clients that never read a file: ended by the server  [after 29.9 s]
+ok   good client served meanwhile  [121 requests, slowest 0.08 s]
+ok   memory while they stall bounded  [2108 KB at most]
+     then live=1
+ok   75 connections reset half way through: all let go  [0.0 s]
+ok   75 connections closed half way through: all let go  [0.1 s]
+ok   160 connections where 120 fit: serves again  [160 connected, back after 0.1 s]
+result=ok bad=0
+result=ok live=-2
+system memory before and after the program: free=246277K free=245238K
+== client
+case=1 up=0 got=0 ended=1 ms=6015 error: Unable to connect
+case=2 up=0 got=0 ended=1 ms=0 error: server closed before responding
+case=3 up=0 got=0 ended=1 ms=6005 error: Timed out waiting server reply
+case=4 up=1 got=50000 ended=1 ms=14015 closed
+case=5 up=1 got=50000 ended=1 ms=999 closed
+case=6 up=1 got=50000 ended=1 ms=4 closed
+result=ok
+system memory before and after the program: free=246277K free=246099K
+== buffers
+sndbuf alone=131768 with_12_more=16384
+sndbuf alone=131768 with_12_more=131768
+sndbuf alone=32768 with_12_more=32768
+result=ok
+ok   send buffer: default, off, own policy
+== slow
+40 clients: {'whole': 40} [] 5.8 s
+80 clients: {'whole': 80} [] 8.6 s
+110 clients: {'whole': 110} [] 10.5 s
+result=ok bad=0
+live=1 ws=0 free=241167 sndbuf=131768
+result=ok live=-2
+system memory before and after the program: free=246277K free=242990K
+== slows
+40 clients: {'whole': 40} [] 6.1 s
+80 clients: {'whole': 80} [] 9.2 s
+110 clients: {'whole': 110} [] 11.3 s
+result=ok bad=0
+live=2 ws=0 free=240895 sndbuf=0
+result=ok live=-2
+system memory before and after the program: free=246277K free=242991K
+== local
+sndbuf=65328
+ | 40 local clients: whole=40 3497 ms
+sndbuf=65328
+ | 80 local clients: whole=80 4444 ms
+sndbuf=65328
+ | 110 local clients: whole=110 5144 ms
+result=ok bad=0
+40 local clients: whole=40 4625 ms
+80 local clients: whole=80 7464 ms
+110 local clients: whole=110 7804 ms
+result=ok bad=0
+== load
+ok   load 1: 320 connections, 40 at once  [[]]
+ok   load 1: connections all gone  []
+ok   load 2: 320 connections, 40 at once  [[]]
+ok   load 2: connections all gone  []
+ok   load 3: 320 connections, 40 at once  [[]]
+ok   load 3: connections all gone  []
+ok   load 4: 320 connections, 40 at once  [[]]
+ok   load 4: connections all gone  []
+ok   load 5: 320 connections, 40 at once  [[]]
+ok   load 5: connections all gone  []
+ok   load 6: 320 connections, 40 at once  [[]]
+ok   load 6: connections all gone  []
+ok   memory: no endless growth  [[535, 733] KB not back after 3 and 6 loads]
+ok   memory: within the stack's 4 MB  [733 KB]
+free at start and end: 244347 243614
+result=ok bad=0
+result=ok live=-2
+system memory before and after the program: free=246277K free=245437K
+ok   memory: the program holds no more after six loads [-107 KB]
+== loads
+ok   load 1: 320 connections, 40 at once  [[]]
+ok   load 1: connections all gone  []
+ok   load 2: 320 connections, 40 at once  [[]]
+ok   load 2: connections all gone  []
+ok   load 3: 320 connections, 40 at once  [[]]
+ok   load 3: connections all gone  []
+ok   load 4: 320 connections, 40 at once  [[]]
+ok   load 4: connections all gone  []
+ok   load 5: 320 connections, 40 at once  [[]]
+ok   load 5: connections all gone  []
+ok   load 6: 320 connections, 40 at once  [[]]
+ok   load 6: connections all gone  []
+ok   memory: no endless growth  [[139, 139] KB not back after 3 and 6 loads]
+ok   memory: within the stack's 4 MB  [139 KB]
+free at start and end: 244208 244069
+result=ok bad=0
+result=ok live=-2
+system memory before and after the program: free=246277K free=245964K
+ok   memory: the program holds no more after six loads [-174 KB]

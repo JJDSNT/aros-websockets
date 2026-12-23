@@ -13,13 +13,14 @@ Direction approved: comprehensive libwebsockets port for AROS, static link libra
 
 **Pending, outside the acceptance: W0 qualification on m68k.** Built and partly run on 2026-12-23; see W1.
 
-## W2: in progress
+## W2: presented for acceptance (hosted x86_64)
 
-[ISSUE-0003](issues/ISSUE-0003.md). Resume there.
+[ISSUE-0003](issues/ISSUE-0003.md), [W2-evidence.md](research/W2-evidence.md).
 
 - Base since 2026-12-23: `v5.1-stable` at `9710f89f8a`, requalified with no regression ([change of base](research/W2-baseline.md)).
 - Acceptance follows the owner's [qualification principle](../docs/qualification.md); upstream defects are in the [register](../docs/upstream-defects.md).
-- Left: limits and failure cases, then the evidence write-up.
+- Patch 0006 (AROSTCP workaround) is frozen by the owner. First structural front afterwards: AT-M07 in the [AROSTCP roadmap](https://github.com/JJDSNT/aros-mdns/blob/main/docs/arostcp/roadmap.md), not authorized to start.
+- Open and documented: a residual failure of undetermined origin, LWS-5, the m68k remainder and the endianness audit.
 
 ## W1: accepted 2026-12-23 (hosted x86_64)
 
@@ -30,7 +31,7 @@ Direction approved: comprehensive libwebsockets port for AROS, static link libra
 
 `~/aros-websockets` is the only working directory since 2026-12-22 (registered in `~/aros-sdk/WORKSPACES.md`). Builds and runs are in its ignored `.work/`.
 
-Carried for later gates: Autobahn conformance, HTTP/SSE/MQTT runtime (W2); socket I/O from several tasks and abnormal task exit; native shared library (W3).
+Carried for later gates: socket I/O from several tasks and abnormal task exit; native shared library (W3).
 
 Every AROS defect found (verified, suspected or refuted) is in the [roadmap](../docs/roadmap.md#known-aros-defects-to-fix-later). Fixes are AROS changes that need owner authorization; none is being worked on.
 

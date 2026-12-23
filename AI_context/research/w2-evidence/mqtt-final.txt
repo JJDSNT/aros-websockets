@@ -1,0 +1,12 @@
+ok   wrong password refused
+ok   plain: QoS 0, 1, 2 both ways, contents, counts, idle
+ok   tls: QoS 0, 1, 2 both ways, contents, counts, idle
+ok   wrong CA refused
+ok   mosquitto_sub got the 40 QoS 0 messages, once, in order, intact
+ok   mosquitto_sub got the 40 QoS 1 messages, once, in order, intact
+ok   mosquitto_sub got the 40 QoS 2 messages, once, in order, intact
+ok   no client dropped for silence, though idle
+wills seen by the observer: 2
+result=ok established=1 acks=60 own=20/20/20 host=20/20/20 differ=0 ms=25219
+result=ok established=1 acks=60 own=20/20/20 host=20/20/20 differ=0 ms=25234
+result=ok
