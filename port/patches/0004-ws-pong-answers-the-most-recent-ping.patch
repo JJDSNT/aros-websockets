@@ -1,0 +1,57 @@
+ws: a pong answers the most recent ping
+
+Port patch, not from upstream. LWS-4 in docs/upstream-defects.md.
+
+Pings that came while a pong was waiting to be sent were dropped, so the first
+of a burst was answered. RFC 6455 5.5.3 lets an endpoint leave out pongs, but
+the one it sends has to be for the most recent ping.
+
+diff --git a/lib/sansio/ws/ops-ws.c b/lib/sansio/ws/ops-ws.c
+index ac3bced..154e606 100644
+--- a/lib/sansio/ws/ops-ws.c
++++ b/lib/sansio/ws/ops-ws.c
+@@ -811,14 +811,12 @@ spill:
+ 			lwsl_info("received %d byte ping, sending pong\n",
+ 						 (int)wsi->ws->rx_ubuf_head);
+ 
+-			if (wsi->ws->pong_pending_flag) {
+-				/*
+-				 * there is already a pending pong payload
+-				 * we should just log and drop
+-				 */
+-				lwsl_parser("DROP PING since one pending\n");
+-				goto ping_drop;
+-			}
++			/*
++			 * If a pong is already pending, it now answers this
++			 * ping instead: RFC 6455 5.5.3 allows leaving out all
++			 * but the most recent one
++			 */
++
+ 			/* control packets can only be < 128 bytes long */
+ 			if (wsi->ws->rx_ubuf_head > 128 - 3) {
+ 				lwsl_parser("DROP PING payload too large\n");
+diff --git a/lib/sansio/ws/client-parser-ws.c b/lib/sansio/ws/client-parser-ws.c
+index 0b18d4c..eb94ad1 100644
+--- a/lib/sansio/ws/client-parser-ws.c
++++ b/lib/sansio/ws/client-parser-ws.c
+@@ -760,14 +760,11 @@ spill:
+ 			if (wsi->ws->close_in_ping_buffer_len)
+ 				goto ping_drop;
+ 
+-			if (wsi->ws->pong_pending_flag) {
+-				/*
+-				 * there is already a pending pong payload
+-				 * we should just log and drop
+-				 */
+-				lwsl_wsi_parser(wsi, "DROP PING since one pending");
+-				goto ping_drop;
+-			}
++			/*
++			 * If a pong is already pending, it now answers this
++			 * ping instead: RFC 6455 5.5.3 allows leaving out all
++			 * but the most recent one
++			 */
+ 
+ 			/* control packets can only be < 128 bytes long */
+ 			if (wsi->ws->rx_ubuf_head > 128 - 3) {

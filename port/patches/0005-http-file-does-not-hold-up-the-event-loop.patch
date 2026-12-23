@@ -1,0 +1,54 @@
+http: a file does not hold up the event loop
+
+Port patch, not from upstream. LWS-6 in docs/upstream-defects.md.
+
+A file was sent for as long as the socket took it. When the peer reads as fast
+as lws writes that is the whole file, and nobody else is served meanwhile: one
+download on Linux loopback kept a small request waiting for 6.6 s, and on AROS
+waiting clients ran into their time limit. After 64 KB the others now get a
+turn. The check is port/tests/fair.py.
+
+diff --git a/lib/io/output.c b/lib/io/output.c
+index 5786717..a286f73 100644
+--- a/lib/io/output.c
++++ b/lib/io/output.c
+@@ -286,6 +286,9 @@ lws_io_tx_push(struct lws *wsi, unsigned char *buf, size_t len)
+ }
+ 
+ #if defined(LWS_WITH_SERVER) && defined(LWS_WITH_FILE_OPS)
++/* how much of a file one connection may send before the others get a turn */
++#define LWS_FILE_TX_TURN	(64 * 1024)
++
+ /*
+  * The send loop of a served file: IO's side of the file's tx (see
+  * README.sans-io-split.md, "A content source's tx").  While the transport
+@@ -304,6 +307,7 @@ lws_serve_http_file_fragment(struct lws *wsi)
+ 	unsigned char *buf = pt->serv_buf + LWS_PRE, *p = NULL;
+ 	enum lws_write_protocol wp;
+ 	int n, m, last, sb;
++	size_t sent = 0;
+ 
+ 	do {
+ 		/*
+@@ -373,6 +377,7 @@ lws_serve_http_file_fragment(struct lws *wsi)
+ 				lwsl_wsi_notice(wsi, "role took %d of %d", m, n);
+ 				goto had_it;
+ 			}
++			sent += (size_t)n;
+ 		} else {
+ #if defined(LWS_WITH_HTTP_STREAM_COMPRESSION)
+ 			/*
+@@ -410,8 +415,12 @@ lws_serve_http_file_fragment(struct lws *wsi)
+ 		 * while(1) here causes us to spam the whole file contents into
+ 		 * a hugely bloated output buffer if it ever can't send the
+ 		 * whole chunk...
++		 *
++		 * And if the peer takes it as fast as we send, the pipe never
++		 * chokes: go round the event loop now and then, or nobody else
++		 * is served until the file is done
+ 		 */
+-	} while (!lws_send_pipe_choked(wsi));
++	} while (sent < LWS_FILE_TX_TURN && !lws_send_pipe_choked(wsi));
+ 
+ 	lws_callback_on_writable(wsi);
+ 
