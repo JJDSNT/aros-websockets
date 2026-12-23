@@ -40,11 +40,11 @@ index cd2134f..9bd7d2f 100644
  #endif
 +#if defined(__AROS__) && !defined(MBEDTLS_CONFIG_FILE)
 +/*
-+ * The AROS SDK's mbedTLS archives are built with mbedtls_aros_config.h, not
-+ * the default mbedtls_config.h it installs: use the same configuration, or
-+ * the TLS structures seen here differ from the library's.
++ * The mbedTLS archives shipped with lws on AROS are built with this profile,
++ * not the default mbedtls_config.h: use the same configuration, or the TLS
++ * structures seen here differ from the library's.
 + */
-+#define MBEDTLS_CONFIG_FILE "mbedtls_aros_config.h"
++#define MBEDTLS_CONFIG_FILE "lws_mbedtls_config.h"
 +#endif
  
  #if defined(LWS_WITH_TLS)
@@ -291,137 +291,3 @@ index a765e48..dbeb98e 100644
  #if defined(__APPLE__) || defined(__FreeBSD__) || defined(__NetBSD__) || \
      defined(__OpenBSD__) || defined(__DragonFly__)
  #include <sys/sysctl.h>
-diff --git a/lib/tls/mbedtls/lws-genaes.c b/lib/tls/mbedtls/lws-genaes.c
-index b5fb211..5d2b279 100644
---- a/lib/tls/mbedtls/lws-genaes.c
-+++ b/lib/tls/mbedtls/lws-genaes.c
-@@ -373,6 +373,7 @@ lws_genaes_crypt(struct lws_genaes_ctx *ctx, const uint8_t *in, size_t len,
- 
- 		break;
- 
-+#if defined(MBEDTLS_CIPHER_MODE_CFB)
- 	case LWS_GAESM_CFB128:
- 		memcpy(iv, iv_or_nonce_ctr_or_data_unit_16, 16);
- 		n = mbedtls_aes_crypt_cfb128(&ctx->u.ctx, (int)ctx->op, len,
-@@ -384,6 +385,13 @@ lws_genaes_crypt(struct lws_genaes_ctx *ctx, const uint8_t *in, size_t len,
- 		n = mbedtls_aes_crypt_cfb8(&ctx->u.ctx, (int)ctx->op, len, iv,
- 					   in, out);
- 		break;
-+#else
-+	case LWS_GAESM_CFB128:
-+	case LWS_GAESM_CFB8:
-+		lwsl_err("%s: mbedtls built without MBEDTLS_CIPHER_MODE_CFB\n",
-+			 __func__);
-+		return -1;
-+#endif
- 
- 	case LWS_GAESM_CTR:
- 		/*
-diff --git a/lib/tls/mbedtls/mbedtls-x509.c b/lib/tls/mbedtls/mbedtls-x509.c
-index c10c3f8..9d1fcc2 100644
---- a/lib/tls/mbedtls/mbedtls-x509.c
-+++ b/lib/tls/mbedtls/mbedtls-x509.c
-@@ -1501,3 +1501,63 @@ lws_x509_create_self_signed(struct lws_context *context,
- 
- 	return lws_x509_create_cert(context, cert_buf, cert_len, key_buf, key_len, &info);
- }
-+
-+#if !defined(MBEDTLS_FS_IO)
-+/*
-+ * File loaders for an mbedtls built without MBEDTLS_FS_IO, same contract as
-+ * mbedtls' own: the buffer passed to the parser includes the trailing NUL
-+ * that alloc_file() reserves, as PEM parsing requires.
-+ */
-+int
-+lws_mbedtls_x509_crt_parse_file(mbedtls_x509_crt *chain, const char *path)
-+{
-+	lws_filepos_t len;
-+	uint8_t *buf;
-+	int n;
-+
-+	if (alloc_file(NULL, path, &buf, &len))
-+		return MBEDTLS_ERR_X509_FILE_IO_ERROR;
-+
-+	n = mbedtls_x509_crt_parse(chain, buf, (size_t)len + 1);
-+	lws_free(buf);
-+
-+	return n;
-+}
-+
-+int
-+lws_mbedtls_pk_parse_keyfile(mbedtls_pk_context *ctx, const char *path,
-+			     const char *pwd, ...)
-+{
-+	size_t pwdlen = pwd ? strlen(pwd) : 0;
-+	lws_filepos_t len;
-+	uint8_t *buf;
-+	int n;
-+#if defined(MBEDTLS_VERSION_NUMBER) && MBEDTLS_VERSION_NUMBER >= 0x03000000 && \
-+    !defined(LWS_HAVE_MBEDTLS_V4)
-+	int (*f_rng)(void *, unsigned char *, size_t);
-+	void *p_rng;
-+	va_list ap;
-+
-+	va_start(ap, pwd);
-+	f_rng = va_arg(ap, int (*)(void *, unsigned char *, size_t));
-+	p_rng = va_arg(ap, void *);
-+	va_end(ap);
-+#endif
-+
-+	if (alloc_file(NULL, path, &buf, &len))
-+		return MBEDTLS_ERR_PK_FILE_IO_ERROR;
-+
-+#if defined(MBEDTLS_VERSION_NUMBER) && MBEDTLS_VERSION_NUMBER >= 0x03000000 && \
-+    !defined(LWS_HAVE_MBEDTLS_V4)
-+	n = mbedtls_pk_parse_key(ctx, buf, (size_t)len + 1,
-+				 (const unsigned char *)pwd, pwdlen, f_rng, p_rng);
-+#else
-+	n = mbedtls_pk_parse_key(ctx, buf, (size_t)len + 1,
-+				 (const unsigned char *)pwd, pwdlen);
-+#endif
-+	lws_explicit_bzero(buf, (size_t)len);
-+	lws_free(buf);
-+
-+	return n;
-+}
-+#endif
-diff --git a/lib/tls/mbedtls/private-lib-tls-mbedtls.h b/lib/tls/mbedtls/private-lib-tls-mbedtls.h
-index 86f542f..553e5dc 100644
---- a/lib/tls/mbedtls/private-lib-tls-mbedtls.h
-+++ b/lib/tls/mbedtls/private-lib-tls-mbedtls.h
-@@ -31,6 +31,20 @@
- #include <mbedtls/net_sockets.h>
- #include <errno.h>
- 
-+#if !defined(MBEDTLS_FS_IO)
-+/*
-+ * mbedtls built without MBEDTLS_FS_IO has no file parsers: read the file
-+ * with lws' own alloc_file() and use the in-memory parsers instead.
-+ */
-+int
-+lws_mbedtls_x509_crt_parse_file(mbedtls_x509_crt *chain, const char *path);
-+int
-+lws_mbedtls_pk_parse_keyfile(mbedtls_pk_context *ctx, const char *path,
-+			     const char *pwd, ...);
-+#define mbedtls_x509_crt_parse_file lws_mbedtls_x509_crt_parse_file
-+#define mbedtls_pk_parse_keyfile lws_mbedtls_pk_parse_keyfile
-+#endif
-+
- /*
-  * The f_rng / p_rng pair the mbedtls 3.x apis take (mbedtls 4 apis take
-  * none, so neither is used there).  See LWS_MBEDTLS_PSA_RNG in
-diff --git a/lib/tls/tls.c b/lib/tls/tls.c
-index 6bffa97..facc67d 100644
---- a/lib/tls/tls.c
-+++ b/lib/tls/tls.c
-@@ -600,8 +600,10 @@ lws_tls_server_conn_alpn(struct lws *wsi)
- 		len = name ? (unsigned int)strlen((const char *)name) : 0;
- 	}
- #elif defined(LWS_WITH_MBEDTLS)
-+#if defined(MBEDTLS_SSL_ALPN)
- 	name = (const unsigned char *)mbedtls_ssl_get_alpn_protocol(&wsi->io->tls.ssl->ssl);
- 	len = name ? (unsigned int)strlen((const char *)name) : 0;
-+#endif
- #else
- 	SSL_get0_alpn_selected(wsi->io->tls.ssl, &name, &len);
- #endif

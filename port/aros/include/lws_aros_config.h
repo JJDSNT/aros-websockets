@@ -17,8 +17,8 @@
 #include <sys/socket.h>
 #include <endian.h>
 
-/* Match the configuration the SDK mbedTLS archives were built with */
-#define MBEDTLS_CONFIG_FILE "mbedtls_aros_config.h"
+/* The profile port/build-mbedtls.sh builds the mbedTLS archives with */
+#define MBEDTLS_CONFIG_FILE "lws_mbedtls_config.h"
 
 struct Library;
 struct Library *__lws_aros_SocketBase(void);

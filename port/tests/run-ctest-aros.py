@@ -32,7 +32,18 @@ def quote(a):
     return '"%s"' % a.replace('"', '*"') if re.search(r'[\s";*]', a) or a == "" else a
 
 
-def plan(test):
+def test_dir(test, graph):
+    """The build directory of the CMakeLists.txt that defines the test: what
+    ctest resolves a relative WORKING_DIRECTORY against."""
+    node = graph["nodes"][test["backtrace"]]
+    while "parent" in node:
+        node = graph["nodes"][node["parent"]]
+    cml = graph["files"][node["file"]]
+    src = os.path.realpath(os.path.join(work, "lws-5.1.0"))
+    return os.path.join(build, os.path.relpath(os.path.dirname(os.path.realpath(cml)), src))
+
+
+def plan(test, graph):
     props = {p["name"]: p["value"] for p in test.get("properties", [])}
     cmd = test.get("command")
     if not cmd:
@@ -41,7 +52,9 @@ def plan(test):
         return None, "cmake-script"
     if "FIXTURES_REQUIRED" in props:
         return None, "fixture"
-    wd = props.get("WORKING_DIRECTORY", build)
+    wd = os.path.normpath(os.path.join(test_dir(test, graph), props.get("WORKING_DIRECTORY", ".")))
+    if wd in (repo, work, build) or repo.startswith(wd + "/"):
+        return None, "working-directory"      # never stage a whole tree
     files, args, n = [(wd, "t")], [], 0
     for a in cmd[1:]:
         if a.startswith("/") and os.path.exists(a):
@@ -116,13 +129,15 @@ def main():
     a = ap.parse_args()
     js = subprocess.run(["ctest", "--show-only=json-v1"], cwd=build,
                         capture_output=True, text=True, check=True).stdout
-    tests = [t for t in json.loads(js)["tests"] if re.search(a.filter, t["name"])]
+    js = json.loads(js)
+    graph = js["backtraceGraph"]
+    tests = [t for t in js["tests"] if re.search(a.filter, t["name"])]
     if a.only:
         want = set(open(a.only).read().split())
         tests = [t for t in tests if t["name"] in want]
     lines, todo = [], []
     for t in tests:
-        p, why = plan(t)
+        p, why = plan(t, graph)
         if p:
             todo.append((t, p))
         else:
