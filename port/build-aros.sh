@@ -88,6 +88,7 @@ cmake -S "$src" -B "$build" -G Ninja \
 	-DLWS_MBEDTLS_LIBRARIES="$tls/lib/libmbedtls-lws.a;$tls/lib/libmbedx509-lws.a;$tls/lib/libmbedcrypto-lws.a" \
 	-DLWS_WITH_HTTP3=OFF -DLWS_ROLE_QUIC=OFF \
 	-DLWS_WITH_STUB=OFF -DUNIX=ON \
+	-DLWS_WITH_RANGES=ON -DLWS_ROLE_MQTT=ON \
 	-DLWS_HAVE_STRERROR=1 -DLWS_WITH_SYS_ASYNC_DNS=OFF \
 	${LWS_EXTRA_CMAKE:-}
 # The library must build; with LWS_WITH_MINIMAL_EXAMPLES=ON some upstream
