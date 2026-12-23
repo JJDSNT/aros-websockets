@@ -5,7 +5,7 @@ See BUILD-INFO.txt for the exact upstream revision, AROS pair, port patches
 and options. LICENSE is upstream's (MIT; some bundled parts carry their own
 notices there).
 
-This is a provisional W1 deliverable of the aros-websockets port: no API or
+This is a provisional W2 deliverable of the aros-websockets port: no API or
 ABI freeze is implied.
 
 ## Build a program
@@ -38,7 +38,9 @@ If your program names files the Unix way (`./file`, `/volume/file`), add
   one connection for each 80 KB free, 2560 at most. A value you set is used as
   it is. Set one if you serve TLS on a small machine: a TLS connection takes
   about 48 KB, a plain WebSocket one about 6 KB.
-- The network stack keeps about 5 KB for a closed connection for a minute.
+- The network stack keeps about 5 KB for a closed connection for a minute, and
+  keeps the buffers it once needed (up to its pool) for later use, also after
+  the program ends. That is not a leak of the program.
 - Create, service and close a context on one task. bsdsocket.library ties
   sockets to the task that opened them, so several service threads on one
   context do not work.
@@ -54,6 +56,43 @@ If your program names files the Unix way (`./file`, `/volume/file`), add
 - Name resolution goes through AROSTCP's `getaddrinfo()` and blocks the
   service loop while it runs.
 - Not built: HTTP/3 and QUIC, spawn and CGI.
+- With more than a few connections, new ones hold less unsent data. See below.
+
+## Send buffers
+
+AROSTCP keeps the unsent data of all connections in one pool: 4 MB by default,
+1 MB on m68k. With its usual 128 KB for a connection (16 KB on m68k), some 32
+peers that read slowly use it up, and then connections stall for everybody.
+So the library gives new connections a smaller buffer once a context has a few.
+**This reduction is enabled by default.** A program that does nothing gets the
+values below; it is off only if the program calls the function with `bytes` 0.
+
+| | Default | Why |
+|---|---|---|
+| Descriptors of a context that keep the stack's size | 8 | a client, or a server with few peers, loses nothing |
+| Buffer of the connections after those | 16 KB; 8 KB on m68k | with 110 slow readers, all transfers arrive whole |
+
+What it costs: a connection cannot send faster than its buffer for each round
+trip. With 16 KB that is about 1.6 MB/s at 10 ms, 320 KB/s at 50 ms and 160 KB/s
+at 100 ms; with 128 KB, eight times as much. These are calculated, not measured.
+On a local network no loss was measured with up to 3 clients, which is below the
+threshold. A connection with a set size also stops growing by itself.
+
+These values fit AROSTCP's defaults of today. They are not limits of the
+library. Set your own before creating the context:
+
+    #include <lws_aros.h>
+
+    lws_aros_set_send_buffer(32, 65536);  /* 32 at the stack's size, then 64 KB */
+    lws_aros_set_send_buffer(0, 0);       /* turns the reduction off */
+
+It holds for the whole program and for connections made afterwards. Count
+connections x buffer against the pool, twice over: a byte may take two in it.
+A build of the library takes other defaults with `LWS_AROS_SNDBUF_CONNECTIONS`
+and `LWS_AROS_SNDBUF_BYTES`.
+
+If the pool runs out all the same, the library waits and tries again instead of
+closing the connection. The pool is shared with every other program.
 
 ## Worth knowing on any system
 
@@ -67,10 +106,8 @@ These are lws' own rules, the same on Linux.
   clock around `lws_service()` is not enough, because it may sleep past it.
 - Send large WebSocket messages in fragments. lws closes the connection when
   more than 2 MB is waiting for the socket.
-- WebSocket server: a client whose list of extension offers is longer than 255
-  characters, or that offers the same extension twice, may be refused.
-- WebSocket: when several pings arrive together, only the first is answered. Do
-  not judge a connection by the pong to one particular ping.
+- WebSocket: when several pings arrive together, only the last is answered, as
+  RFC 6455 allows. Do not judge a connection by the pong to one particular ping.
 - `host` in the client connect info is sent as it is: add `:port` when the port
   is not the usual one.
 

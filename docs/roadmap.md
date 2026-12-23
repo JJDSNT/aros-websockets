@@ -24,6 +24,19 @@ Gate status: **W0 accepted by the owner on 2026-12-15 for hosted x86_64** ([ISSU
 - **AROSTCP:** AT-M06 (`ioctl()` on sockets) and AT-P01 (memory during TIME_WAIT, to investigate) in the [AROSTCP roadmap](https://github.com/JJDSNT/aros-mdns/blob/main/docs/arostcp/roadmap.md).
 - The endianness audit below.
 
+### To decide in W3: `lws_aros.h` in the ABI of the shared library (owner, 2026-12-23)
+
+W2 adds the port's first public contract beyond the upstream API, provisional like the rest of the SDK:
+
+    void lws_aros_set_send_buffer(unsigned int connections, unsigned int bytes);
+
+The reduction of send buffers is **enabled by default** (after 8 descriptors, 16 KB; 8 KB on m68k). `bytes` 0 turns it off. It applies to connections made after the call. Defaults and costs: [README-AROS](../port/sdk/README-AROS.md#send-buffers).
+
+- **Scope.** The two values, and the flag that `poll()` reads when the stack is short of buffers, are globals of the program in the static library. In an Exec library shared by several programs, one would change the policy of all. They need state for each opener, or for each context. They join the globals of the [W0 audit](../AI_context/research/W0-evidence.md#shared-library-audit-input-to-w3).
+- **Form.** Whether it stays a function with a vector of its own, takes a context, or becomes a creation option.
+- **Name and header.** Port functions carry `lws_aros_`, apart from upstream's names, so that the upstream API stays unchanged.
+- **Values.** The defaults follow AROSTCP's pool and may change with it. The ABI should promise the function, not the numbers.
+
 W2 TLS server note: settled in W1 on 2026-12-23. The existing AROS port of mbedTLS, in the main tree, is reused with a client and server profile; see the [evaluation](../AI_context/research/W1-mbedtls-profile.md).
 
 Gates may overlap. No prolonged candidate-selection phase. Do not claim untested capabilities or freeze API/ABI implicitly. After the port, assess whether it pays off through actual coverage, maintenance savings and resource costs. Shared mbedTLS improvement follows as a separate initiative; consumer adoption is progressive and separately authorized.
@@ -66,6 +79,8 @@ Every possible AROS defect found while porting, kept here so that none is lost. 
 | AROS-NET-1 | verified (link probes) | No `poll()`, `socketpair()`, `getifaddrs()`/`<ifaddrs.h>`, `eventfd`; `getaddrinfo`, `inet_ntop` and `inet_pton` only with `__CONFIG_ROADSHOW__` | Portable network code needs shims or special defines | `poll()` over `WaitSelect()`, builtin getifaddrs, `__CONFIG_ROADSHOW__` |
 | AROS-NET-2 | verified (`-Wpointer-sign`) | The `inet_ntop` binding returns `STRPTR` (`unsigned char *`), not POSIX `const char *` | Type errors in conforming callers | cast in the lws patch |
 | AROS-NET-3 | verified (direct probe and source, W1); tracked as AT-M06 | posixc passes `ioctl()` on a socket to the AROSTCP descriptor hook, which handles only `FIONBIO` and `FIONREAD` (`amiga_fdhooks.c`) and answers `EINVAL` to `SIOCGIFCONF` and the other interface requests. `IoctlSocket()` answers them correctly | lws read `EINVAL` as "buffer too small" and grew the buffer until errno 12. Any portable program listing interfaces through `ioctl()` fails | `ioctl` is mapped to `IoctlSocket` in the forced header; interface listing works. The public `getifaddrs()` is planned as AT-M02 in the [AROSTCP roadmap](https://github.com/JJDSNT/aros-mdns/blob/main/docs/arostcp/roadmap.md) (aros-mdns) |
+| AROS-NET-10 | verified (`slow-many.py`, W2; AROSTCP source) | The buffers of all connections share one pool of 4 MB (1 MB on m68k), and a connection may hold 128 KB (16 KB on m68k). Some 32 slow readers use it up. `send()` then fails with `ENOBUFS`, which can also hide that part of the write was taken, and connections stall | Transfers cut or stalled, for every program on the stack | patch 0006: smaller buffers with many connections, configurable, and `ENOBUFS` taken for "not now" |
+| AROS-NET-11 | observed (W2); by design | The pool is not given back when connections or programs end, only when the stack stops. Bounded by the pool's maximum | Up to 4 MB look lost after a load | none needed |
 | AROS-NET-4 | suspected | `<net/if.h>` has only `IFF_DRV_RUNNING`, not the userland `IFF_RUNNING` | Portable code using `IFF_RUNNING` fails to build | generic define in the lws patch |
 | AROS-NET-5 | suspected (documented by the AROS libssh port, not reproduced here) | `<net/if.h>` and `<netinet/tcp.h>` are not self-contained | Include order matters | forced header includes the prerequisites |
 | AROS-NET-7 | **refuted** ([ACD evidence](../AI_context/research/w0-evidence/net/acd/README.md), capture 2) | Suspected: AROSTCP sends only one ARP announcement, where RFC 5227 §2.3 requires ANNOUNCE_NUM = 2, ANNOUNCE_INTERVAL 2 s apart. Capture 1 seemed to show this, but it ended before the second announcement was due. Capture 2 shows both announcements, 2.09 s apart, and the probes and waits within RFC 5227 bounds. `sana2arp.c` sends `ARP_DAD_ANNOUNCE_NUM` (2) | none: kept so the record is not lost | none |
