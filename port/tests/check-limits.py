@@ -108,26 +108,26 @@ def stat():
 
 def settle(want, limit):
     """seconds until lws holds no more than want connections"""
-    t = time.time()
-    while time.time() - t < limit:
+    t = time.monotonic()
+    while time.monotonic() - t < limit:
         if stat()[0] <= want:
-            return round(time.time() - t, 1)
+            return round(time.monotonic() - t, 1)
         time.sleep(0.5)
     return None
 
 
 def ended(s, limit):
     """seconds until the server ends the connection, None if it does not"""
-    t = time.time()
+    t = time.monotonic()
     try:
-        while (left := t + limit - time.time()) > 0:
+        while (left := t + limit - time.monotonic()) > 0:
             s.settimeout(left)
             if not s.recv(65536):
-                return round(time.time() - t, 1)
+                return round(time.monotonic() - t, 1)
     except (TimeoutError, socket.timeout):
         return None
     except OSError:
-        return round(time.time() - t, 1)
+        return round(time.monotonic() - t, 1)
     return None
 
 
@@ -219,7 +219,7 @@ readers = [conn(4096) for _ in range(5)]
 for s in readers:
     s.sendall(b"GET /big.bin HTTP/1.1\r\n" + req + b"\r\n")
 floods = [ws("flood", 4096) for _ in range(5)]
-start = time.time()
+start = time.monotonic()
 took = {}
 
 
@@ -233,13 +233,13 @@ def dripping():
         for b in head:
             drip.sendall(bytes([b]))
             time.sleep(0.5)
-            if time.time() - start > 30:
+            if time.monotonic() - start > 30:
                 break
         else:
             pass
         took["one header byte each half second"] = [None]
     except OSError:
-        took["one header byte each half second"] = [round(time.time() - start, 1)]
+        took["one header byte each half second"] = [round(time.monotonic() - start, 1)]
 
 
 ts = [threading.Thread(target=watch, args=(n, s)) for n, l in stalled.items() for s in l]
@@ -248,17 +248,17 @@ for t in ts:
     t.start()
 slowest, low, n = 0, free0, 0
 gone = gone_ws = None
-while time.time() - start < 45:
-    t = time.time()
+while time.monotonic() - start < 45:
+    t = time.monotonic()
     r = get("/index.html")
-    slowest = max(slowest, time.time() - t)
+    slowest = max(slowest, time.monotonic() - t)
     n += r[0].endswith(b"200 OK")
     l, f, w = stat()
     low = min(low, f)
     if gone_ws is None and not w:
-        gone_ws = round(time.time() - start, 1)
+        gone_ws = round(time.monotonic() - start, 1)
     if gone is None and l <= base:
-        gone = round(time.time() - start, 1)
+        gone = round(time.monotonic() - start, 1)
     time.sleep(0.3)
 for t in ts:
     t.join()
@@ -294,8 +294,8 @@ time.sleep(1)
 for s in many:
     s.close()
 t = None
-end = time.time() + 30
-while time.time() < end and t is None:
+end = time.monotonic() + 30
+while time.monotonic() < end and t is None:
     try:
         t = settle(base, 20)
     except (OSError, TypeError):

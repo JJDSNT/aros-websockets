@@ -53,10 +53,10 @@ for name, base, args in (("http/1.1", f"http://peer.test:{plain}", ["--http1.1"]
     rc, out, err = curl(base + "/", *args, "-w", "%{http_version} %{http_code}")
     version = b"2 200" if name == "h2" else b"1.1 200"
     check(f"{name} index and protocol version", out == index + version, (rc, out[-60:], err))
-    t = time.time()
+    t = time.monotonic()
     rc, out, err = curl(base + "/big.bin", *args)
     check(f"{name} {len(big)} byte file intact", out == big, (rc, len(out), err))
-    print(f"     {len(big) / 1e6 / (time.time() - t):.1f} MB/s")
+    print(f"     {len(big) / 1e6 / (time.monotonic() - t):.1f} MB/s")
     rc, out, err = curl(base + "/big.bin", *args, "-r", "100000-100999", "-w", "%{http_code}")
     check(f"{name} range", out == big[100000:101000] + b"206", (rc, len(out), out[-3:], err))
     rc, out, err = curl(base + "/big.bin", *args, "-r", "-500", "-w", "%{http_code}")

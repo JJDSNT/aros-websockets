@@ -25,7 +25,7 @@ rng = random.Random(int(sys.argv[5]) if len(sys.argv) > 5 else 1)
 words = [bytes(rng.randrange(97, 123) for _ in range(rng.randrange(2, 12))) for _ in range(3000)]
 pings = int(sys.argv[6]) if len(sys.argv) > 6 else 0
 serial = itertools.count()
-end, n, total = time.time() + seconds, 0, 0
+end, n, total = time.monotonic() + seconds, 0, 0
 
 
 def message():
@@ -49,7 +49,7 @@ sent = queue.Queue(maxsize=5)
 
 def sender(ws):
     try:
-        while time.time() < end:
+        while time.monotonic() < end:
             m = message()
             sent.put(m)
             ws.send(m)

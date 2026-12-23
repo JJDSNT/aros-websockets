@@ -9,7 +9,7 @@ import threading
 import time
 
 host, port, path, clients, seconds = sys.argv[1], int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), float(sys.argv[5])
-end = time.time() + seconds
+end = time.monotonic() + seconds
 total, failed, waits = [0], [0], []
 
 
@@ -25,7 +25,7 @@ def get(p, count=None):
             n += k
             if count:
                 count[0] += k
-            if count and time.time() > end + 1:
+            if count and time.monotonic() > end + 1:
                 break
     except OSError:
         failed[0] += 1
@@ -34,7 +34,7 @@ def get(p, count=None):
 
 
 def big():
-    while time.time() < end:
+    while time.monotonic() < end:
         get(path, total)
 
 
@@ -42,10 +42,10 @@ total[0] = 1
 ts = [threading.Thread(target=big) for _ in range(clients)]
 [t.start() for t in ts]
 time.sleep(0.5)
-while time.time() < end:
-    t = time.time()
+while time.monotonic() < end:
+    t = time.monotonic()
     get("/index.html")
-    waits.append(time.time() - t)
+    waits.append(time.monotonic() - t)
     time.sleep(0.05)
 [t.join() for t in ts]
 waits.sort()

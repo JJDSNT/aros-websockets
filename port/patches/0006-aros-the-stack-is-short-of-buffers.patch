@@ -1,0 +1,53 @@
+AROS: the stack being short of buffers does not end a connection
+
+Port patch, for AROS only: not a defect of upstream. AROSTCP's send() fails
+with ENOBUFS when many peers read slowly; lws closed those connections in the
+middle of a transfer. port/aros/src/lws-aros-send.c explains, and why trying
+again is safe. The check is port/tests/slow-many.py.
+
+diff --git a/lib/io/output.c b/lib/io/output.c
+index 7fdb5f3..9c43269 100644
+--- a/lib/io/output.c
++++ b/lib/io/output.c
+@@ -631,8 +631,13 @@ lws_ssl_capable_write_no_ssl(struct lws *wsi, unsigned char *buf, size_t len)
+ 			n = (int)write((int)(lws_intptr_t)wsi->io->desc.filefd, buf,
+ 					LWS_POSIX_LENGTH_CAST(len));
+ 		else
++#if defined(__AROS__)
++			n = (int)lws_aros_send(wsi->io->desc.sockfd, buf, len,
++					       MSG_NOSIGNAL);
++#else
+ 			n = (int)send(wsi->io->desc.sockfd, (char *)buf,
+ 					LWS_POSIX_LENGTH_CAST(len), MSG_NOSIGNAL);
++#endif
+ //	lwsl_info("%s: sent len %d result %d", __func__, len, n);
+ 
+ #if defined(LWS_WITH_LATENCY)
+diff --git a/lib/plat/unix/unix-sockets.c b/lib/plat/unix/unix-sockets.c
+index f846cf5..617c906 100644
+--- a/lib/plat/unix/unix-sockets.c
++++ b/lib/plat/unix/unix-sockets.c
+@@ -190,6 +190,11 @@ lws_plat_set_socket_options(struct lws_vhost *vhost, int fd, int unix_skt)
+ 				    (const void *)&optval, optlen) < 0)
+ 		return 1;
+ 
++#if defined(__AROS__)
++	if (!unix_skt)
++		lws_aros_send_init(fd);
++#endif
++
+ 	return lws_plat_set_nonblocking(fd);
+ }
+ 
+@@ -765,7 +770,11 @@ lws_plat_mbedtls_net_send(void *ctx, const uint8_t *buf, size_t len)
+ 	if (fd < 0)
+ 		return MBEDTLS_ERR_NET_INVALID_CONTEXT;
+ 
++#if defined(__AROS__)
++	ret = (int)lws_aros_send(fd, buf, len, MSG_NOSIGNAL);
++#else
+ 	ret = (int)write(fd, buf, len);
++#endif
+ 	if (ret >= 0)
+ 		return ret;
+ 

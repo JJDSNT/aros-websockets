@@ -1,10 +1,10 @@
 #!/bin/sh
-# run-limits.sh RUN_NAME http|https|client|load|loads - lws on AROS with peers that are
+# run-limits.sh RUN_NAME http|https|client|load|loads|slow|slows - lws on AROS with peers that are
 # slow, stall or leave, and memory after load (lws-limits.c, check-limits.py).
 set -eu
 here=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
 repo=$(dirname "$(dirname "$here")")
-name=${1:?run name}; what=${2:?http, https, client, load or loads (load over TLS)}
+name=${1:?run name}; what=${2:?http, https, client, load, slow, or loads and slows (over TLS)}
 w="$repo/.work"; sdk="${LWS_SDK_DIR:-$w/sdk-x86_64}"
 cc=$(realpath -e "$HOME/aros-sdk/hosted-x86_64/current")/bin/x86_64-aros-gcc
 t=$(mktemp -d); trap 'rm -rf "$t"; rm -f "$w/runs/$name/inputs/certs/server.key"' EXIT
@@ -23,6 +23,8 @@ http) host="$c server 192.168.166.2 9801"; cmd='server 9801 SYS:www' ;;
 https) host="$c server 192.168.166.2 9802 $t/certs/ca.pem"; cmd='server 9802 SYS:www SYS:certs/server.pem SYS:certs/server.key' ;;
 load) limit=60; host="$c load 192.168.166.2 9804"; cmd='server 9804 SYS:www' ;;
 loads) limit=60; host="$c load 192.168.166.2 9805 $t/certs/ca.pem"; cmd='server 9805 SYS:www SYS:certs/server.pem SYS:certs/server.key' ;;
+slow) limit=60; host="python3 -I $here/wait-port.py 192.168.166.2 9806; python3 -I $here/slow-many.py 192.168.166.2 9806 /part.bin $t/www/part.bin - 40 80; curl -s --noproxy '*' -m 5 http://192.168.166.2:9806/quit"; cmd='server 9806 SYS:www' ;;
+slows) limit=60; host="python3 -I $here/wait-port.py 192.168.166.2 9807; python3 -I $here/slow-many.py 192.168.166.2 9807 /part.bin $t/www/part.bin $t/certs/ca.pem 40 80; curl -sk --noproxy '*' -m 5 https://192.168.166.2:9807/quit"; cmd='server 9807 SYS:www SYS:certs/server.pem SYS:certs/server.key' ;;
 client) host="$c client 9803"; cmd='client 192.168.166.1 9803' ;;
 *) exit 2 ;;
 esac

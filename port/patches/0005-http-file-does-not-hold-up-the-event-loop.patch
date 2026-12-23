@@ -3,42 +3,40 @@ http: a file does not hold up the event loop
 Port patch, not from upstream. LWS-6 in docs/upstream-defects.md.
 
 A file was sent for as long as the socket took it. When the peer reads as fast
-as lws writes that is the whole file, and nobody else is served meanwhile: one
-download on Linux loopback kept a small request waiting for 6.6 s, and on AROS
-waiting clients ran into their time limit. After 64 KB the others now get a
-turn. The check is port/tests/fair.py.
+as lws writes that is the whole file, and nobody else is served meanwhile. Now
+the others get a turn after 2 ms. It is a time and not a size: turns of 64 KB
+cost 25 to 30% of the throughput with four clients on Linux, 2 ms about 4%. The
+check is port/tests/fair.py.
 
 diff --git a/lib/io/output.c b/lib/io/output.c
-index 5786717..a286f73 100644
+index 5786717..7fdb5f3 100644
 --- a/lib/io/output.c
 +++ b/lib/io/output.c
-@@ -286,6 +286,9 @@ lws_io_tx_push(struct lws *wsi, unsigned char *buf, size_t len)
+@@ -286,6 +286,15 @@ lws_io_tx_push(struct lws *wsi, unsigned char *buf, size_t len)
  }
  
  #if defined(LWS_WITH_SERVER) && defined(LWS_WITH_FILE_OPS)
-+/* how much of a file one connection may send before the others get a turn */
-+#define LWS_FILE_TX_TURN	(64 * 1024)
++/*
++ * How long one connection may go on sending a file before the others get a
++ * turn.  A time and not a size, so that it costs a fast machine no throughput
++ * and a slow one no latency
++ */
++#if !defined(LWS_FILE_TX_BUDGET_US)
++#define LWS_FILE_TX_BUDGET_US	(2 * LWS_US_PER_MS)
++#endif
 +
  /*
   * The send loop of a served file: IO's side of the file's tx (see
   * README.sans-io-split.md, "A content source's tx").  While the transport
-@@ -304,6 +307,7 @@ lws_serve_http_file_fragment(struct lws *wsi)
+@@ -304,6 +313,7 @@ lws_serve_http_file_fragment(struct lws *wsi)
  	unsigned char *buf = pt->serv_buf + LWS_PRE, *p = NULL;
  	enum lws_write_protocol wp;
  	int n, m, last, sb;
-+	size_t sent = 0;
++	lws_usec_t start = lws_now_usecs();
  
  	do {
  		/*
-@@ -373,6 +377,7 @@ lws_serve_http_file_fragment(struct lws *wsi)
- 				lwsl_wsi_notice(wsi, "role took %d of %d", m, n);
- 				goto had_it;
- 			}
-+			sent += (size_t)n;
- 		} else {
- #if defined(LWS_WITH_HTTP_STREAM_COMPRESSION)
- 			/*
-@@ -410,8 +415,12 @@ lws_serve_http_file_fragment(struct lws *wsi)
+@@ -410,8 +420,13 @@ lws_serve_http_file_fragment(struct lws *wsi)
  		 * while(1) here causes us to spam the whole file contents into
  		 * a hugely bloated output buffer if it ever can't send the
  		 * whole chunk...
@@ -48,7 +46,8 @@ index 5786717..a286f73 100644
 +		 * is served until the file is done
  		 */
 -	} while (!lws_send_pipe_choked(wsi));
-+	} while (sent < LWS_FILE_TX_TURN && !lws_send_pipe_choked(wsi));
++	} while (lws_now_usecs() - start < LWS_FILE_TX_BUDGET_US &&
++		 !lws_send_pipe_choked(wsi));
  
  	lws_callback_on_writable(wsi);
  

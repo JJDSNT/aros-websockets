@@ -22,6 +22,8 @@
 
 /* lws-aros-wake.c */
 ULONG lws_aros_wake_mask(int *fd);
+/* lws-aros-send.c */
+extern volatile int lws_aros_nobufs;
 
 #define POLL_STACK_FDS	1024
 #define WORDS(nfd)	(((nfd) + NFDBITS - 1) / NFDBITS)
@@ -37,6 +39,19 @@ poll(struct pollfd *fds, nfds_t nfds, int timeout_ms)
 	size_t words;
 	ULONG wake, sigs;
 	nfds_t i;
+
+	/*
+	 * Sockets with unsent data still count as writable when the stack has
+	 * run out of buffers: give it a moment instead of spinning
+	 */
+	if (lws_aros_nobufs && timeout_ms) {
+		struct timeval moment;
+
+		moment.tv_sec = 0;
+		moment.tv_usec = 5000;
+		lws_aros_nobufs = 0;
+		WaitSelect(0, NULL, NULL, NULL, &moment, NULL);
+	}
 
 	for (i = 0; i < nfds; i++)
 		if (fds[i].fd > maxfd)

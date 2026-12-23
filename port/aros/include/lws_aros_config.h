@@ -37,6 +37,7 @@ void lws_aros_path_clean(char *path);
 unsigned int lws_aros_fd_limit(unsigned int threads, unsigned int own);
 
 #include <proto/bsdsocket.h>
+#include <lws_aros_send.h>
 
 /*
  * lws' ioctl() calls are all on sockets. Through posixc's ioctl(),
